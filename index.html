@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>萬事屋委託板｜冒險者公會委託公告欄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+            display: ['"Cinzel"', '"Noto Serif TC"', 'serif'],
+          },
+          colors: {
+            guild: {
+              woodDark: '#261409',
+              woodMid: '#3d2212',
+              woodLight: '#59331c',
+              parchment: '#e7d5b4',
+              parchmentLight: '#f3e7cf',
+              parchmentDark: '#cbb289',
+              ink: '#2d1c10',
+              inkMuted: '#634732',
+              crimson: '#8a241b',
+              gold: '#d89b28',
+              emerald: '#24583c',
+              slate: '#37474f'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #261409;
+      color: #f4ead5;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    /* 滿版無邊框原木佈告欄背景紋理 */
+    .wood-board-wall {
+      background-color: #361d0f;
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          rgba(22, 10, 4, 0.42) 0px,
+          rgba(22, 10, 4, 0.42) 4px,
+          rgba(69, 39, 21, 0.25) 4px,
+          rgba(54, 29, 15, 0.1) 52px,
+          rgba(32, 16, 8, 0.35) 104px
+        ),
+        radial-gradient(circle at 50% 25%, rgba(122, 72, 38, 0.28), rgba(24, 12, 5, 0.65));
+      position: relative;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* 羊皮紙任務單質感（純淨復古紙質光影，無斜紋） */
+    .parchment-sheet {
+      background-color: #e6d3b1;
+      background-image:
+        radial-gradient(circle at 22% 18%, rgba(255, 249, 235, 0.58), transparent 52%),
+        radial-gradient(circle at 78% 82%, rgba(178, 146, 98, 0.28), rgba(196, 169, 124, 0.36));
+      color: #2d1c10;
+      box-shadow:
+        0 10px 22px rgba(12, 5, 2, 0.55),
+        inset 0 0 18px rgba(139, 103, 56, 0.28);
+      border: 1px solid rgba(112, 81, 43, 0.48);
+    }
+
+    /* 卷軸從中央同時往上下兩端展開動畫 */
+    @keyframes scrollUnrollFromCenter {
+      0% {
+        opacity: 0;
+        transform: translateX(64px) scale(0.94);
+        clip-path: inset(46% 0 46% 0);
+      }
+      35% {
+        opacity: 1;
+        transform: translateX(0px) scale(1);
+        clip-path: inset(44% 0 44% 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) scale(1);
+        clip-path: inset(0% 0 0% 0);
+      }
+    }
+    .scroll-unroll-center {
+      animation: scrollUnrollFromCenter 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 取消時縮變成紙團拋落動畫 */
+    @keyframes paperCrumpleAndToss {
+      0% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+        border-radius: 14px;
+      }
+      45% {
+        opacity: 0.95;
+        transform: scale(0.24, 0.26) rotate(-18deg) translateY(30px);
+        border-radius: 42% 58% 48% 52%;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.08) rotate(32deg) translateY(150px);
+        border-radius: 50%;
+      }
+    }
+    .paper-crumple-toss {
+      animation: paperCrumpleAndToss 0.38s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+      pointer-events: none;
+    }
+
+    /* 邊緣微缺角剪裁 */
+    .parchment-chipped-1 {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 34%, 98.5% 36%, 100% 38%, 100% 100%,
+        68% 100%, 66% 98.8%, 64% 100%, 0% 100%, 0% 62%, 1.5% 60%, 0% 58%
+      );
+    }
+    .parchment-chipped-2 {
+      clip-path: polygon(
+        0% 0%, 32% 0%, 34% 1.2%, 36% 0%, 100% 0%, 100% 72%, 98.5% 74%, 100% 76%,
+        100% 100%, 0% 100%, 0% 28%, 1.4% 26%, 0% 24%
+      );
+    }
+    .parchment-chipped-3 {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 100%, 24% 100%, 22% 98.6%, 20% 100%,
+        0% 100%, 0% 45%, 1.6% 43%, 0% 41%
+      );
+    }
+
+    /* 撕破後留在圖釘上的鋸齒殘紙根 */
+    .parchment-torn-stub {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 76%,
+        88% 96%, 76% 72%, 64% 98%, 50% 74%, 36% 97%, 22% 73%, 10% 95%, 0% 78%
+      );
+      transform-origin: 50% 12px;
+      animation: stubRecoil 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes stubRecoil {
+      0% { transform: scaleY(1.18) rotate(-4deg); }
+      40% { transform: scaleY(0.92) rotate(3deg); }
+      75% { transform: scaleY(1.03) rotate(-1.5deg); }
+      100% { transform: scaleY(1) rotate(0deg); }
+    }
+
+    /* 金屬圓形大頭釘 */
+    .guild-thumbtack {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #c8ccd0 28%, #6c7278 72%, #2c3034 100%);
+      box-shadow:
+        0 3px 5px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      border: 1px solid #2b2f33;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* 釘在佈告欄上的任務小單互動 */
+    .pinned-quest-note {
+      transform-origin: 50% 14px;
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .pinned-quest-note:hover {
+      transform: scale(1.025) rotate(0deg) !important;
+      z-index: 45;
+      box-shadow: 0 16px 32px rgba(8, 3, 1, 0.72);
+    }
+
+    .pinned-quest-note.is-dragging {
+      transition: none !important;
+      cursor: grabbing;
+      z-index: 60 !important;
+      will-change: transform;
+    }
+
+    /* 新發布拍上牆面特效 */
+    .just-pinned-slam {
+      z-index: 65 !important;
+      animation: slamOntoBoard 0.52s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+    }
+
+    @keyframes slamOntoBoard {
+      0% { transform: scale(1.26) translateY(-28px) rotate(-5deg); opacity: 0.2; }
+      65% { transform: scale(0.97) translateY(3px) rotate(1.5deg); opacity: 1; }
+      100% { transform: scale(1) translateY(0) rotate(var(--base-rot, 0deg)); opacity: 1; }
+    }
+
+    /* 公會蓋章印記 */
+    .stamp-completed {
+      border: 2px solid #8a241b;
+      color: #8a241b;
+      transform: rotate(-7deg);
+      box-shadow: inset 0 0 0 1px rgba(138, 36, 27, 0.35);
+    }
+    .stamp-inprogress {
+      border: 2px solid #24583c;
+      color: #24583c;
+      transform: rotate(-5deg);
+    }
+    .stamp-reviewed {
+      border: 1.5px solid #2f5b78;
+      color: #2f5b78;
+    }
+    .stamp-pending {
+      border: 1.5px solid #634732;
+      color: #634732;
+    }
+
+    /* 揉皺紙團與掉落小物件物理層 */
+    .physics-prop {
+      position: fixed;
+      z-index: 70;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      will-change: transform;
+    }
+    .physics-prop:active {
+      cursor: grabbing;
+    }
+
+    /* 木板敲擊震動 */
+    @keyframes boardKnockShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 3px) rotate(-0.35deg); }
+      45% { transform: translate(4px, -2px) rotate(0.35deg); }
+      70% { transform: translate(-2px, 2px) rotate(-0.15deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .board-shaking {
+      animation: boardKnockShake 0.24s ease-out;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #261409; }
+    ::-webkit-scrollbar-thumb { background: #6b4226; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8c5835; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+  <!-- 頂部公會看板導覽列 -->
+  <header class="sticky top-0 z-50 bg-[#1e0f06]/95 backdrop-blur-md border-b border-[#59331c]/70 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d89b28] to-[#8a5314] p-0.5 shadow-md flex-shrink-0">
+          <div class="w-full h-full bg-[#261409] rounded-[10px] flex items-center justify-center text-[#f4c96b]">
+            <i class="fa-solid fa-scroll text-lg"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-serif font-black text-base sm:text-xl tracking-wider text-[#f6e5c3] flex items-center gap-2">
+            萬事屋委託板
+            <span class="hidden md:inline-block text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[#59331c]/80 text-[#f2c879] border border-[#8c5835]/50">
+              GUILD BOARD
+            </span>
+          </h1>
+          <p class="text-[11px] text-[#bfa07a] hidden sm:block">點擊任務單查閱詳情・下拉可撕下・敲擊木牆有驚喜</p>
+        </div>
+      </div>
+
+      <!-- 主切換分頁（圖案支援自訂） -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-[#140a04] p-1 rounded-xl border border-[#4d2b16]">
+        <button id="tab-board" onclick="switchView('board')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow">
+          <span id="icon-slot-board"><i class="fa-solid fa-thumbtack"></i></span>
+          <span>公會佈告欄</span>
+        </button>
+        <button id="tab-lookup" onclick="switchView('lookup')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]">
+          <span id="icon-slot-lookup"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <span>委託序號查詢</span>
+        </button>
+        <button id="tab-settings" onclick="switchView('settings')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]">
+          <span id="icon-slot-settings"><i class="fa-solid fa-sliders"></i></span>
+          <span class="hidden sm:inline">後台與價目設定</span>
+          <span class="sm:hidden">設定</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 全域提示橫幅 -->
+  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-xl bg-[#261409]/95 border border-[#d89b28] text-[#f7e7c4] text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2.5">
+    <i id="toast-icon" class="fa-solid fa-circle-info text-[#d89b28]"></i>
+    <span id="toast-text">提示訊息</span>
+  </div>
+
+  <!-- 主內容舞台 -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- 視圖一：滿版無邊框原木公會佈告欄 -->
+    <section id="view-board" class="wood-board-wall flex-1 w-full flex flex-col items-center px-3 sm:px-6 pt-4 pb-16" onclick="handleBoardWoodKnock(event)">
+      <!-- 頂部浮動操作列 -->
+      <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 mb-4 z-20" onclick="event.stopPropagation()">
+        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1d0e06]/85 border border-[#5c351d] text-xs sm:text-sm text-[#e7cfa8] shadow">
+          <i class="fa-solid fa-thumbtack text-[#e05a47]"></i>
+          <span>公開懸賞任務牆（顯示 <strong id="board-visible-count" class="text-[#f7ca6e]">0</strong> / <span id="board-total-count">0</span> 張）</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openQuestFormDrawer()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-b from-[#f0b43c] to-[#c98418] hover:from-[#f7c152] hover:to-[#d99121] text-[#231105] font-black text-sm sm:text-base shadow-lg border border-[#ffe094]/50 transition flex items-center gap-2 active:scale-95">
+            <span id="icon-slot-publish"><i class="fa-solid fa-feather-pointed"></i></span>
+            <span>發佈新委託</span>
+          </button>
+          <button onclick="refreshBoardAndCleanProps()" class="px-3.5 py-2.5 rounded-xl bg-[#261409]/90 hover:bg-[#3d2212] text-[#ead3ad] font-bold text-xs sm:text-sm border border-[#693d22] shadow-lg transition flex items-center gap-1.5 active:scale-95">
+            <span id="icon-slot-refresh"><i class="fa-solid fa-rotate"></i></span>
+            <span>重新整理</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 任務單釘選舞台（橫向「上 4 下 4」陣列） -->
+      <div id="pinned-notes-stage" class="w-full flex justify-center items-start my-auto">
+        <div id="pinned-notes-canvas" class="relative mx-auto transition-all duration-300"></div>
+      </div>
+    </section>
+
+    <!-- 視圖二：委託進度與私密序號查詢 -->
+    <section id="view-lookup" class="hidden flex-1 wood-board-wall px-4 py-8">
+      <div class="max-w-2xl mx-auto">
+        <div class="parchment-sheet rounded-2xl p-5 sm:p-8 shadow-2xl">
+          <div class="flex items-center gap-3 border-b border-[#9e7b4f]/40 pb-4 mb-5">
+            <div class="w-11 h-11 rounded-xl bg-[#8a241b] text-[#f7e7c4] flex items-center justify-center shadow">
+              <i class="fa-solid fa-key text-lg"></i>
+            </div>
+            <div>
+              <h2 class="font-serif font-black text-xl sm:text-2xl text-[#2d1c10]">委託單序號與進度查詢</h2>
+              <p class="text-xs sm:text-sm text-[#634732]">輸入發佈時取得的專屬序號（例如 <code class="px-1.5 py-0.5 rounded bg-[#cbb289]/60 font-mono">GUILD-2026-1024</code>），可檢視完整詳情或用小密碼修改內容</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleLookupSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 mb-6">
+            <input id="lookup-code-input" type="text" placeholder="請輸入委託序號，例：GUILD-2026-1024" class="flex-1 px-4 py-3 rounded-xl bg-[#f5ebd6] border-2 border-[#a88456] text-[#2d1c10] font-mono font-bold placeholder-[#8d6e49] focus:outline-none focus:border-[#8a241b]" required />
+            <button type="submit" class="px-6 py-3 rounded-xl bg-[#8a241b] hover:bg-[#a32c22] text-[#fff6e5] font-black shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-scroll"></i>
+              <span>調閱卷宗</span>
+            </button>
+          </form>
+
+          <!-- 快速測試序號按鈕 -->
+          <div class="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#634732]">
+            <span class="font-bold">範例卷宗快速帶入：</span>
+            <button type="button" onclick="quickFillLookup('GUILD-2026-1024')" class="px-2.5 py-1 rounded-lg bg-[#d4bc94] hover:bg-[#c5a87a] font-mono font-bold text-[#2d1c10] transition">GUILD-2026-1024 (密碼: 1234)</button>
+            <button type="button" onclick="quickFillLookup('GUILD-2026-2048')" class="px-2.5 py-1 rounded-lg bg-[#d4bc94] hover:bg-[#c5a87a] font-mono font-bold text-[#2d1c10] transition">GUILD-2026-2048 (密碼: 5678)</button>
+          </div>
+
+          <!-- 查詢結果卷宗卡片 -->
+          <div id="lookup-result-box" class="hidden border-t-2 border-dashed border-[#9e7b4f]/50 pt-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="lookup-res-id" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#2d1c10] text-[#f3dfb9]">GUILD-2026-0000</span>
+                <span id="lookup-res-stars" class="ml-2 text-[#8a241b] text-sm"></span>
+              </div>
+              <span id="lookup-res-status" class="px-3 py-1 rounded-lg text-xs font-black stamp-reviewed">已查閱</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#dcc59e]/60 p-4 rounded-xl border border-[#b08d5e]/50 text-sm">
+              <div>
+                <div class="text-xs text-[#634732] font-bold">任務標題</div>
+                <div id="lookup-res-title" class="font-serif font-black text-base text-[#2d1c10]">—</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#634732] font-bold">委託類型與預估預算</div>
+                <div id="lookup-res-category" class="font-bold text-[#2d1c10]">—</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#634732] font-bold">委託人暱稱</div>
+                <div id="lookup-res-client" class="font-bold text-[#2d1c10]">—</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#634732] font-bold">不公開真實報酬 / 預計完工日</div>
+                <div id="lookup-res-secret-budget" class="font-bold text-[#8a241b]">—</div>
+              </div>
+            </div>
+
+            <div class="bg-[#dcc59e]/45 p-4 rounded-xl border border-[#b08d5e]/40 text-sm space-y-2">
+              <div class="text-xs text-[#634732] font-bold">公開委託背景與構圖描述</div>
+              <p id="lookup-res-desc" class="text-[#2d1c10] leading-relaxed whitespace-pre-line">—</p>
+              <div class="text-xs text-[#634732] font-bold pt-2 border-t border-[#b08d5e]/30">失敗條件・注意事項</div>
+              <p id="lookup-res-notes" class="text-[#593a22] text-xs sm:text-sm">—</p>
+            </div>
+
+            <!-- 小密碼驗證修改區 -->
+            <div class="bg-[#cbb289]/55 p-4 rounded-xl border border-[#9e7b4f]/60">
+              <div class="text-xs sm:text-sm font-black text-[#2d1c10] mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-key text-[#8a241b]"></i>
+                <span>寫錯或想補充細節？輸入不公開小密碼即可修改：</span>
+              </div>
+              <div id="edit-unlock-bar" class="flex flex-col sm:flex-row gap-2">
+                <input id="edit-passcode-input" type="password" placeholder="輸入設定的小密碼" class="flex-1 px-3 py-2 rounded-lg bg-[#e9d8b8] border border-[#9c794c] text-sm text-[#2d1c10] placeholder-[#7c5d3a] focus:outline-none focus:border-[#8a241b]" />
+                <button type="button" onclick="verifyAndUnlockEdit()" class="px-4 py-2 rounded-lg bg-[#6e3b17] hover:bg-[#85481d] text-[#fff4de] text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-lock"></i>
+                  <span>驗證並修改</span>
+                </button>
+              </div>
+
+              <!-- 驗證成功後才會展開的修改表單 -->
+              <form id="edit-commission-form" onsubmit="saveCommissionEdit(event)" class="hidden mt-4 pt-4 border-t border-[#9e7b4f]/50 space-y-3">
+                <div class="flex items-center justify-between text-xs font-black text-[#8a241b]">
+                  <span><i class="fa-solid fa-pen-to-square mr-1"></i>已驗證小密碼・修改／補充委託內容</span>
+                  <button type="button" onclick="cancelCommissionEdit()" class="text-[#5e4129] hover:underline">取消</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-[#2d1c10] mb-1">任務標題 *</label>
+                    <input id="edit-title" type="text" required class="w-full px-3 py-2 rounded-lg bg-[#f3e7cf]/85 border border-[#9c794c] text-sm text-[#2d1c10] focus:outline-none focus:border-[#8a241b]" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-[#2d1c10] mb-1">主要委託目標 *</label>
+                    <select id="edit-category" class="w-full px-3 py-2 rounded-lg bg-[#f3e7cf]/85 border border-[#9c794c] text-sm text-[#2d1c10] focus:outline-none focus:border-[#8a241b]"></select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-[#2d1c10] mb-1">失敗條件・注意事項</label>
+                  <input id="edit-notes" type="text" class="w-full px-3 py-2 rounded-lg bg-[#f3e7cf]/85 border border-[#9c794c] text-sm text-[#2d1c10] focus:outline-none focus:border-[#8a241b]" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-[#2d1c10] mb-1">公開委託背景與構圖描述 *</label>
+                  <textarea id="edit-desc" rows="3" required class="w-full px-3 py-2 rounded-lg bg-[#f3e7cf]/85 border border-[#9c794c] text-sm text-[#2d1c10] focus:outline-none focus:border-[#8a241b]"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-[#2d1c10] mb-1">追加不公開機密補充（新參考圖連結 / 私人備註）</label>
+                  <textarea id="edit-secret-append" rows="2" placeholder="若無需追加可留白..." class="w-full px-3 py-2 rounded-lg bg-[#f3e7cf]/85 border border-[#9c794c] text-sm text-[#2d1c10] focus:outline-none focus:border-[#8a241b]"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#8a241b] hover:bg-[#a62c21] text-[#fff6e5] text-xs sm:text-sm font-black shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span>儲存修改並更新任務單</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖三：委託價目與按鈕圖案自訂設定 -->
+    <section id="view-settings" class="hidden flex-1 wood-board-wall px-4 py-8">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <!-- 自訂委託項目與價錢設定面板 -->
+        <div class="parchment-sheet rounded-2xl p-5 sm:p-7 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-[#9e7b4f]/40 pb-4 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#8a241b] text-[#f7e7c4] flex items-center justify-center shadow">
+                <i class="fa-solid fa-coins text-lg"></i>
+              </div>
+              <div>
+                <h2 class="font-serif font-black text-xl text-[#2d1c10]">自訂委託項目與價目表</h2>
+                <p class="text-xs text-[#634732]">修改項目名稱與參考價錢後，填單下拉選單與圖騰對應會即時更新</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="addCustomPriceItem()" class="px-3 py-1.5 rounded-lg bg-[#8a241b] hover:bg-[#a62c21] text-xs font-bold text-[#fff6e5] transition">
+                ＋ 新增項目
+              </button>
+              <button type="button" onclick="resetCustomPricing()" class="px-3 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#b89b6d] text-xs font-bold text-[#2d1c10] transition">
+                恢復預設價目
+              </button>
+            </div>
+          </div>
+
+          <div id="custom-pricing-list" class="space-y-3"></div>
+        </div>
+
+        <!-- 自訂按鈕圖案面板 -->
+        <div class="parchment-sheet rounded-2xl p-5 sm:p-7 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-[#9e7b4f]/40 pb-4 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#d89b28] text-[#261409] flex items-center justify-center shadow">
+                <i class="fa-solid fa-icons text-lg"></i>
+              </div>
+              <div>
+                <h2 class="font-serif font-black text-xl text-[#2d1c10]">自訂按鈕圖案設定</h2>
+                <p class="text-xs text-[#634732]">支援直接輸入任何 Emoji（如 🖌️、🪶）、FontAwesome 圖示碼，或貼上圖片網址</p>
+              </div>
+            </div>
+            <button type="button" onclick="resetCustomIcons()" class="px-3 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#b89b6d] text-xs font-bold text-[#2d1c10] transition">
+              恢復預設圖示
+            </button>
+          </div>
+
+          <div id="custom-icon-settings-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 羊皮紙卷軸彈窗：直接覆蓋在原木佈告欄中央，從中間往上下捲開，取消變紙團扔地上 -->
+  <div id="quest-form-drawer" class="fixed inset-0 z-[90] hidden bg-black/65 backdrop-blur-[2px] overflow-y-auto p-3 sm:p-6 flex items-center justify-center" onclick="closeQuestFormDrawer(true)">
+    <div id="quest-form-scroll-sheet" class="parchment-sheet parchment-chipped-1 w-full max-w-2xl my-auto p-5 sm:p-7 shadow-2xl relative border-2 border-[#8c6436]" onclick="event.stopPropagation()">
+      <!-- 右上角 X 按鈕：點擊變紙團扔掉 -->
+      <button type="button" onclick="closeQuestFormDrawer(true)" title="揉成紙團丟地上" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#cbb289] hover:bg-[#8a241b] hover:text-white text-[#2d1c10] font-black transition flex items-center justify-center shadow">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+
+      <!-- 頂部置中 5 顆可點擊大星星 + 任務標題 -->
+      <div class="text-center border-b border-[#9e7b4f]/45 pb-3.5 mb-4">
+        <div id="form-star-selector" class="inline-flex items-center justify-center gap-2 text-2xl sm:text-3xl text-[#8a241b] cursor-pointer mb-2">
+          <i class="fa-solid fa-star transition-transform hover:scale-110" data-star="1" onclick="setFormStars(1)"></i>
+          <i class="fa-solid fa-star transition-transform hover:scale-110" data-star="2" onclick="setFormStars(2)"></i>
+          <i class="fa-solid fa-star transition-transform hover:scale-110" data-star="3" onclick="setFormStars(3)"></i>
+          <i class="fa-solid fa-star transition-transform hover:scale-110" data-star="4" onclick="setFormStars(4)"></i>
+          <i class="fa-regular fa-star text-[#b88963] transition-transform hover:scale-110" data-star="5" onclick="setFormStars(5)"></i>
+        </div>
+        <div class="max-w-md mx-auto">
+          <input id="q-title" type="text" required form="new-quest-form" placeholder="點擊輸入委託任務標題（例：女王在荒地中燃燒）*" class="w-full text-center font-serif font-black text-lg sm:text-xl px-3 py-1.5 bg-[#cbb289]/35 border-b-2 border-[#8c6436]/60 text-[#2d1c10] placeholder-[#7d5e3c] focus:outline-none focus:border-[#8a241b]" />
+        </div>
+      </div>
+
+      <form id="new-quest-form" onsubmit="handleNewQuestSubmit(event)" class="space-y-3.5">
+        <!-- 中央無底影狩獵圖騰預覽 + 主要委託目標 -->
+        <div class="flex flex-col items-center justify-center gap-2 py-1">
+          <div id="form-emblem-preview" class="w-20 h-20 flex items-center justify-center"></div>
+          <div class="w-full sm:w-4/5">
+            <label class="block text-[11px] font-black text-[#634732] text-center mb-1">主要委託目標（自動切換上方圖騰）*</label>
+            <select id="q-category" onchange="updateFormEmblemPreview()" class="w-full px-3.5 py-2 bg-[#cbb289]/45 border border-[#9c794c] text-sm text-[#2d1c10] font-bold text-center focus:outline-none focus:border-[#8a241b]"></select>
+          </div>
+        </div>
+
+        <!-- 報酬金 與 限制時間（並排） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-b border-dashed border-[#9e7b4f]/55 py-2.5">
+          <div class="flex items-center justify-between gap-2 bg-[#dcc59e]/45 px-3 py-2 border border-[#b08d5e]/45">
+            <label class="text-xs font-black text-[#6e3b17] whitespace-nowrap">報酬金</label>
+            <input id="q-budget" type="text" placeholder="例：3500 TWD（公開轉趣味道具）" class="w-full text-right bg-transparent text-xs sm:text-sm font-bold text-[#2d1c10] placeholder-[#8c6b47] focus:outline-none" />
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-[#dcc59e]/45 px-3 py-2 border border-[#b08d5e]/45">
+            <span class="text-xs font-black text-[#6e3b17] whitespace-nowrap">限制時間</span>
+            <span class="text-xs sm:text-sm font-bold text-[#5c4028]">待店主查閱後決定</span>
+          </div>
+        </div>
+
+        <!-- 承接參加條件 與 失敗條件・注意事項（並排） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#dcc59e]/35 p-2.5 border border-[#b08d5e]/40">
+            <div class="text-xs font-black text-[#6e3b17] mb-1">承接・參加條件</div>
+            <div class="text-xs text-[#3d2616]">・萬事屋認證畫師限定<br/>・接受草稿階段溝通微調</div>
+          </div>
+          <div class="bg-[#dcc59e]/35 p-2.5 border border-[#b08d5e]/40">
+            <label class="block text-xs font-black text-[#6e3b17] mb-1">失敗條件・注意事項</label>
+            <input id="q-notes" type="text" placeholder="例：禁止擅自二改商用、需分層檔" class="w-full px-2 py-1 bg-[#cbb289]/35 border border-[#9c794c]/60 text-xs text-[#2d1c10] placeholder-[#826342] focus:outline-none focus:border-[#8a241b]" />
+          </div>
+        </div>
+
+        <!-- 底部委託人對話框 -->
+        <div class="bg-[#cbb289]/65 p-3.5 border border-[#8c6436]/70 shadow-inner space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-black text-[#6e3b17] whitespace-nowrap">委託人：</label>
+            <input id="q-client" type="text" required placeholder="請輸入委託人暱稱（公開顯示）*" class="flex-1 min-w-[180px] px-2.5 py-1 bg-[#e9d8b8]/80 border border-[#9c794c] text-xs sm:text-sm font-bold text-[#2d1c10] placeholder-[#7c5d3a] focus:outline-none focus:border-[#8a241b]" />
+          </div>
+          <textarea id="q-desc" rows="2" required placeholder="請描述委託背景、角色設定、服裝細節與構圖氛圍（公開顯示）...*" class="w-full px-2.5 py-1.5 bg-[#e9d8b8]/80 border border-[#9c794c] text-xs sm:text-sm text-[#2d1c10] placeholder-[#7c5d3a] focus:outline-none focus:border-[#8a241b]"></textarea>
+        </div>
+
+        <!-- 公會機密信封 -->
+        <div class="bg-[#bca074]/45 p-3 border border-[#8c6436]/60 space-y-2">
+          <div class="text-[11px] font-black text-[#8a241b] flex items-center gap-1.5">
+            <i class="fa-solid fa-envelope-open-text"></i>
+            <span>公會機密信封（僅店主可見，絕不公開於佈告欄）</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="q-contact" type="text" required placeholder="聯絡方式（Discord / Email / X）*" class="w-full px-2.5 py-1.5 bg-[#e9d8b8]/85 border border-[#9c794c] text-xs text-[#2d1c10] placeholder-[#7c5d3a] focus:outline-none focus:border-[#8a241b]" />
+            <input id="q-secret-ref" type="text" placeholder="參考圖雲端連結 / 私人補充備註" class="w-full px-2.5 py-1.5 bg-[#e9d8b8]/85 border border-[#9c794c] text-xs text-[#2d1c10] placeholder-[#7c5d3a] focus:outline-none focus:border-[#8a241b]" />
+          </div>
+        </div>
+
+        <!-- 最底部列：左下角「不公開修改小密碼」＋ 右下角「收起契約 / 蓋章並釘上佈告欄！」 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-[#9e7b4f]/45">
+          <div class="flex items-center gap-2 bg-[#cbb289]/65 px-2.5 py-1.5 border border-[#8c6436]/60">
+            <i class="fa-solid fa-key text-[#8a241b] text-xs"></i>
+            <input id="q-passcode" type="text" required placeholder="設定不公開修改小密碼 *" class="w-40 sm:w-44 bg-transparent text-xs font-bold text-[#2d1c10] placeholder-[#6e4f30] focus:outline-none" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="closeQuestFormDrawer(true)" class="px-3.5 py-2 bg-[#cbb289] hover:bg-[#b89b6d] text-[#2d1c10] font-bold text-xs sm:text-sm transition">
+              收起契約
+            </button>
+            <button type="submit" class="px-5 py-2 bg-[#8a241b] hover:bg-[#a62c21] text-[#fff6e5] font-black text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-stamp"></i>
+              <span>蓋章並釘上佈告欄！</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 發佈成功序號通知彈窗 -->
+  <div id="success-modal" class="fixed inset-0 z-[95] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="parchment-sheet rounded-2xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-[#8c6436] relative">
+      <div class="w-14 h-14 rounded-full bg-[#8a241b] text-[#f7e7c4] flex items-center justify-center mx-auto mb-3 shadow-lg">
+        <i class="fa-solid fa-scroll text-2xl"></i>
+      </div>
+      <h3 class="font-serif font-black text-2xl text-[#2d1c10] mb-1">任務單已釘上萬事屋佈告欄！</h3>
+      <p class="text-xs sm:text-sm text-[#634732] mb-4">任務單已公開張貼於佈告欄，機密聯絡資料也已封存入公會卷宗。請妥善保存以下專屬序號：</p>
+
+      <div class="p-3.5 rounded-xl bg-[#dcc59e]/80 border-2 border-dashed border-[#8a241b]/60 flex items-center justify-between gap-2 mb-5">
+        <span id="modal-issued-code" class="font-mono font-black text-lg sm:text-xl text-[#8a241b] tracking-wider">GUILD-2026-0000</span>
+        <button type="button" onclick="copyIssuedCode()" class="px-3 py-1.5 rounded-lg bg-[#6e3b17] hover:bg-[#85481d] text-[#fff4de] text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-copy"></i>
+          <span>複製序號</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="closeSuccessModal()" class="py-2.5 rounded-xl bg-[#cbb289] hover:bg-[#b89b6d] text-[#2d1c10] font-bold text-sm transition">
+          欣賞佈告欄
+        </button>
+        <button type="button" onclick="goToLookupFromModal()" class="py-2.5 rounded-xl bg-[#8a241b] hover:bg-[#a62c21] text-[#fff6e5] font-black text-sm transition">
+          立即查詢進度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 點擊任務單檢視公開詳情彈窗 -->
+  <div id="note-detail-modal" class="fixed inset-0 z-[92] hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeNoteDetailModal()">
+    <div class="parchment-sheet rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#8c6436] relative" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeNoteDetailModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#cbb289] hover:bg-[#8a241b] hover:text-white text-[#2d1c10] font-black transition flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-2">
+        <span id="detail-code" class="font-mono text-xs font-bold text-[#634732]">GUILD-2026-1024</span>
+        <span id="detail-status" class="px-2 py-0.5 rounded text-[11px] font-black stamp-reviewed">已查閱</span>
+      </div>
+
+      <div id="detail-stars" class="text-[#8a241b] text-sm mb-1"></div>
+      <h3 id="detail-title" class="font-serif font-black text-2xl text-[#2d1c10] mb-3">任務標題</h3>
+
+      <div class="flex items-center gap-3 bg-[#dcc59e]/65 p-3 rounded-xl border border-[#b08d5e]/50 mb-4">
+        <div id="detail-emblem" class="w-12 h-12 flex-shrink-0 flex items-center justify-center"></div>
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div><span class="text-[#634732] font-bold">委託目標：</span><span id="detail-category" class="font-bold"></span></div>
+          <div><span class="text-[#634732] font-bold">委託人：</span><span id="detail-client" class="font-bold"></span></div>
+          <div><span class="text-[#634732] font-bold">公開報酬：</span><span id="detail-reward" class="font-bold text-[#8a241b]"></span></div>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-sm mb-5">
+        <div class="bg-[#dcc59e]/40 p-3.5 rounded-xl border border-[#b08d5e]/40">
+          <div class="text-xs font-bold text-[#634732] mb-1">委託背景與構圖描述</div>
+          <p id="detail-desc" class="text-[#2d1c10] leading-relaxed whitespace-pre-line"></p>
+        </div>
+        <div class="text-xs text-[#5e4129]">
+          <span class="font-bold">注意事項：</span><span id="detail-notes"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#9e7b4f]/40">
+        <button type="button" id="detail-crumple-btn" class="px-3.5 py-2 rounded-xl bg-[#cbb289] hover:bg-[#b59767] text-[#2d1c10] text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-hand-fist"></i>
+          <span>揉成紙團丟地上</span>
+        </button>
+        <button type="button" id="detail-goto-edit-btn" class="px-4 py-2 rounded-xl bg-[#6e3b17] hover:bg-[#85481d] text-[#fff4de] text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-key"></i>
+          <span>輸入小密碼修改此單</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       一、Web Audio API 音效引擎
+       ============================================================================ */
+    const SoundFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playPinHammer() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      function playWoodKnock(pitchBoost = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145 + pitchBoost * 12, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playPaperTear() {
+        const c = getCtx();
+        if (!c) return;
+        const bufferSize = c.sampleRate * 0.24;
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, c.currentTime);
+        filter.frequency.linearRampToValueAtTime(2900, c.currentTime + 0.22);
+        filter.Q.value = 1.4;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.24, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.23);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        noise.start();
+      }
+
+      function playPaperCrumple() {
+        const c = getCtx();
+        if (!c) return;
+        const bufferSize = c.sampleRate * 0.32;
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const burst = Math.sin(i * 0.045) > 0 ? 1 : 0.25;
+          data[i] = (Math.random() * 2 - 1) * burst * (1 - i / bufferSize);
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1100;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.22, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.31);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        noise.start();
+      }
+
+      function playScrollUnroll() {
+        const c = getCtx();
+        if (!c) return;
+        const bufferSize = c.sampleRate * 0.28;
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(750, c.currentTime);
+        filter.frequency.linearRampToValueAtTime(1500, c.currentTime + 0.26);
+        filter.Q.value = 1.1;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.18, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.27);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        noise.start();
+      }
+
+      return { playPinHammer, playWoodKnock, playPaperTear, playPaperCrumple, playScrollUnroll };
+    })();
+
+    /* ============================================================================
+       二、萬事屋無厘頭趣味道具與委託分類狩獵圖騰
+       ============================================================================ */
+    const WHIMSICAL_REWARDS = [
+      '五枚難吃的巧克力金幣',
+      '過期三天的勇者便當 ×1',
+      '被史萊姆舔過的木湯匙 ×1',
+      '完全不會發光的發光蘑菇 ×3',
+      '看板娘隨手折的紙飛機 ×2',
+      '寫著「銘謝惠顧」的神秘寶箱 ×1'
+    ];
+
+    function getRandomWhimsicalReward(seedStr = '') {
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+      }
+      return WHIMSICAL_REWARDS[hash % WHIMSICAL_REWARDS.length];
+    }
+
+    function getCategoryEmblemSVG(category = '', sizeClass = 'w-14 h-14') {
+      if (category.includes('全身') || category.includes('拆件')) {
+        return `
+          <svg viewBox="0 0 64 64" class="${sizeClass}">
+            <rect x="14" y="8" width="36" height="5" rx="1.5" fill="#231915"/>
+            <line x1="20" y1="13" x2="14" y2="28" stroke="#231915" stroke-width="2" stroke-dasharray="3,2"/>
+            <line x1="44" y1="13" x2="50" y2="28" stroke="#231915" stroke-width="2" stroke-dasharray="3,2"/>
+            <line x1="32" y1="13" x2="32" y2="19" stroke="#c83722" stroke-width="2.5"/>
+            <polygon points="32,18 39,24 36,31 28,31 25,24" fill="#c83722"/>
+            <circle cx="32" cy="24" r="2.2" fill="#f3e7cf"/>
+            <polygon points="24,33 40,33 36,46 28,46" fill="#231915"/>
+            <polygon points="29,36 35,36 32,42" fill="#f3e7cf"/>
+            <rect x="11" y="29" width="8" height="11" rx="1" transform="rotate(-18 15 34)" fill="#c83722"/>
+            <rect x="45" y="29" width="8" height="11" rx="1" transform="rotate(18 49 34)" fill="#c83722"/>
+            <polygon points="26,47 31,47 26,58 20,58" fill="#c83722"/>
+            <polygon points="33,47 38,47 44,58 38,58" fill="#c83722"/>
+          </svg>`;
+      }
+      if (category.includes('頭像')) {
+        return `
+          <svg viewBox="0 0 64 64" class="${sizeClass}">
+            <rect x="16" y="16" width="32" height="32" rx="3" fill="none" stroke="#231915" stroke-width="3"/>
+            <polygon points="32,6 37,13 27,13" fill="#c83722"/>
+            <polygon points="32,58 37,51 27,51" fill="#c83722"/>
+            <polygon points="10,16 15,11 15,21" fill="#231915"/>
+            <polygon points="54,16 49,11 49,21" fill="#231915"/>
+            <polygon points="10,48 15,43 15,53" fill="#231915"/>
+            <polygon points="54,48 49,43 49,53" fill="#231915"/>
+            <path d="M24 38 C24 27, 29 22, 34 22 C39 22, 42 27, 40 35 C38 40, 27 42, 24 38 Z" fill="#c83722"/>
+            <circle cx="33" cy="29" r="2.2" fill="#f3e7cf"/>
+            <polygon points="22,47 42,47 37,41 27,41" fill="#231915"/>
+          </svg>`;
+      }
+      if (category.includes('Q版') || category.includes('吉祥物')) {
+        return `
+          <svg viewBox="0 0 64 64" class="${sizeClass}">
+            <circle cx="32" cy="34" r="17" fill="#c83722"/>
+            <polygon points="19,22 15,10 27,18" fill="#231915"/>
+            <polygon points="45,22 49,10 37,18" fill="#231915"/>
+            <circle cx="26" cy="32" r="2.6" fill="#f3e7cf"/>
+            <circle cx="38" cy="32" r="2.6" fill="#f3e7cf"/>
+            <path d="M27 40 Q32 45 37 40" stroke="#f3e7cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (category.includes('插畫') || category.includes('封面') || category.includes('場景')) {
+        return `
+          <svg viewBox="0 0 64 64" class="${sizeClass}">
+            <polygon points="32,10 54,50 10,50" fill="none" stroke="#231915" stroke-width="3.2"/>
+            <polygon points="32,20 46,46 18,46" fill="#c83722"/>
+            <circle cx="32" cy="34" r="5" fill="#f3e7cf"/>
+            <line x1="32" y1="6" x2="32" y2="15" stroke="#c83722" stroke-width="3"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 64 64" class="${sizeClass}">
+          <rect x="18" y="10" width="28" height="36" rx="2" fill="#c83722"/>
+          <rect x="23" y="15" width="18" height="22" fill="#f3e7cf"/>
+          <path d="M27 33 C27 25, 37 25, 37 33 Z" fill="#231915"/>
+          <circle cx="32" cy="21" r="3.5" fill="#231915"/>
+          <polygon points="36,39 50,25 53,28 39,42" fill="#231915"/>
+          <rect x="14" y="48" width="36" height="6" rx="2" fill="#231915"/>
+        </svg>`;
+    }
+
+    /* ============================================================================
+       三、狀態管理、可自訂價目表與範例任務資料
+       ============================================================================ */
+    const STORAGE_KEY_QUESTS = 'guild_board_quests_v3';
+    const STORAGE_KEY_ICONS = 'guild_board_custom_icons_v1';
+    const STORAGE_KEY_PRICING = 'guild_board_custom_pricing_v1';
+
+    const DEFAULT_PRICING_ITEMS = [
+      { id: 'half', name: '半身立繪', price: '約 3,000 ~ 4,500 TWD' },
+      { id: 'full_l2d', name: '全身拆件立繪', price: '約 6,500 ~ 12,000 TWD' },
+      { id: 'avatar', name: '頭像繪製', price: '約 1,500 ~ 2,500 TWD' },
+      { id: 'chibi', name: 'Q版吉祥物／貼圖', price: '約 1,200 ~ 3,000 TWD' },
+      { id: 'illus', name: '插畫封面與場景', price: '約 5,000 ~ 9,000 TWD' }
+    ];
+
+    const DEFAULT_QUESTS = [
+      {
+        id: 'GUILD-2026-1024',
+        title: '白銀騎士的榮耀',
+        category: '半身立繪（約 3,000 ~ 4,500 TWD）',
+        stars: 4,
+        client: '白銀騎士・亞瑟',
+        rewardDisplay: '五枚難吃的巧克力金幣',
+        secretBudget: '3,800 TWD',
+        deadline: '2026-12-28',
+        notes: '禁止擅自二改商用',
+        desc: '希望能繪製身穿銀白色輕鎧甲、背景帶有星辰與古樹微光的半身立繪，神情溫柔而堅定。',
+        status: '進行中',
+        passcode: '1234',
+        contact: 'arthur_silver#0412',
+        secretRef: 'https://example.com/knight-ref'
+      },
+      {
+        id: 'GUILD-2026-2048',
+        title: '深海歌姬的星海之歌',
+        category: '全身拆件立繪（約 6,500 ~ 12,000 TWD）',
+        stars: 5,
+        client: '深海人魚・露娜',
+        rewardDisplay: '過期三天的勇者便當 ×1',
+        secretBudget: '9,500 TWD',
+        deadline: '2027-01-15',
+        notes: '需包含 Live2D 物理拆件圖層',
+        desc: '需要全身拆件立繪，包含水母透明頭紗與會發光的貝殼髮飾，方便後續製作 Live2D 動態模型。',
+        status: '已查閱',
+        passcode: '5678',
+        contact: 'luna_sing@example.com',
+        secretRef: 'https://example.com/mermaid-sheet'
+      },
+      {
+        id: 'GUILD-2026-3108',
+        title: '女王在荒地中燃燒',
+        category: '插畫封面與場景（約 5,000 ~ 9,000 TWD）',
+        stars: 4,
+        client: '溫和的植物學者',
+        rewardDisplay: '寫著「銘謝惠顧」的神秘寶箱 ×1',
+        secretBudget: '6,200 TWD',
+        deadline: '已完成交付',
+        notes: '需要橫式 16:9 封面比例',
+        desc: '為了研究古代樹，需要繪製一位手持星象儀與古代植物圖鑑的精靈族學者立於夕陽荒地之中。',
+        status: '已完成',
+        passcode: '1111',
+        contact: 'botanist_elf#9021',
+        secretRef: '已結案存檔'
+      },
+      {
+        id: 'GUILD-2026-4096',
+        title: '黑貓煉金術士的午後',
+        category: 'Q版吉祥物／貼圖（約 1,200 ~ 3,000 TWD）',
+        stars: 3,
+        client: '見習藥劑師・米洛',
+        rewardDisplay: '完全不會發光的發光蘑菇 ×3',
+        secretBudget: '2,400 TWD',
+        deadline: '待店主查閱後決定',
+        notes: '希望有大鍋爐冒泡泡的可愛表情',
+        desc: '想委託 6 張 Q 版直播互動表情貼圖，主角是戴著大巫師帽的黑貓小精靈。',
+        status: '未查閱',
+        passcode: '2222',
+        contact: 'milo_alchemy#3310',
+        secretRef: ''
+      },
+      {
+        id: 'GUILD-2026-5120',
+        title: '赤紅狐狸巫女肖像',
+        category: '頭像繪製（約 1,500 ~ 2,500 TWD）',
+        stars: 3,
+        client: '楓葉神社・鈴音',
+        rewardDisplay: '被史萊姆舔過的木湯匙 ×1',
+        secretBudget: '2,000 TWD',
+        deadline: '2026-12-22',
+        notes: '社群平台圓形頭像裁切友善',
+        desc: '繪製一幅帶有紅葉飄落與狐火微光的頭像，眼神帶點俏皮神祕感。',
+        status: '已查閱',
+        passcode: '3333',
+        contact: 'suzune_fox#7741',
+        secretRef: ''
+      },
+      {
+        id: 'GUILD-2026-6012',
+        title: '機械發條兔的茶會',
+        category: '半身立繪（約 3,000 ~ 4,500 TWD）',
+        stars: 4,
+        client: '鐘錶匠・赫爾曼',
+        rewardDisplay: '看板娘隨手折的紙飛機 ×2',
+        secretBudget: '4,200 TWD',
+        deadline: '2027-01-05',
+        notes: '齒輪金屬光澤需細緻刻畫',
+        desc: '蒸氣龐克風格的發條兔紳士，手持懷錶與紅茶杯的半身角色立繪。',
+        status: '未查閱',
+        passcode: '4444',
+        contact: 'hermann_clock#1099',
+        secretRef: ''
+      },
+      {
+        id: 'GUILD-2026-7088',
+        title: '星界圖書館守望者',
+        category: '全身拆件立繪（約 6,500 ~ 12,000 TWD）',
+        stars: 5,
+        client: '司書・艾莉絲',
+        rewardDisplay: '五枚難吃的巧克力金幣',
+        secretBudget: '8,800 TWD',
+        deadline: '2027-01-20',
+        notes: '披風內側要有星座星圖紋理',
+        desc: '身披深藍星圖斗篷的年輕魔導書管理員，身邊漂浮著兩本會自動翻頁的魔法書。',
+        status: '進行中',
+        passcode: '6666',
+        contact: 'alice_library#5520',
+        secretRef: ''
+      },
+      {
+        id: 'GUILD-2026-8192',
+        title: '勇者酒館的深夜看板',
+        category: '插畫封面與場景（約 5,000 ~ 9,000 TWD）',
+        stars: 4,
+        client: '酒館老闆・巴頓',
+        rewardDisplay: '過期三天的勇者便當 ×1',
+        secretBudget: '5,800 TWD',
+        deadline: '2027-01-12',
+        notes: '暖色壁爐光影氛圍',
+        desc: '描繪冒險者們結束討伐後齊聚木造酒館乾杯的溫暖插畫，作為頻道待機畫面。',
+        status: '已查閱',
+        passcode: '8888',
+        contact: 'barton_tavern#8192',
+        secretRef: ''
+      }
+    ];
+
+    const DEFAULT_ICON_CONFIG = {
+      board: { label: '公會佈告欄分頁', value: 'fa-solid fa-thumbtack', presets: ['fa-solid fa-thumbtack', '📌', '📜', '🪵', '⚔️'] },
+      lookup: { label: '委託序號查詢分頁', value: 'fa-solid fa-magnifying-glass', presets: ['fa-solid fa-magnifying-glass', '🔍', '🗝️', '📖', '🔮'] },
+      settings: { label: '設定按鈕圖案', value: 'fa-solid fa-sliders', presets: ['fa-solid fa-sliders', '⚙️', '🎨', '🛠️', '✨'] },
+      publish: { label: '發佈新委託按鈕', value: 'fa-solid fa-feather-pointed', presets: ['fa-solid fa-feather-pointed', '🪶', '✍️', '📮', '📜'] },
+      refresh: { label: '重新整理按鈕', value: 'fa-solid fa-rotate', presets: ['fa-solid fa-rotate', '🔄', '🧹', '✨', '🌿'] }
+    };
+
+    let quests = [];
+    let tornQuestIds = new Set();
+    let droppedQuestIds = new Set();
+    let customIcons = {};
+    let customPricing = [];
+    let currentEditingQuestId = null;
+    let currentFormStars = 4;
+    let boardKnockCount = 0;
+
+    function loadState() {
+      try {
+        const savedQuests = localStorage.getItem(STORAGE_KEY_QUESTS);
+        quests = savedQuests ? JSON.parse(savedQuests) : JSON.parse(JSON.stringify(DEFAULT_QUESTS));
+      } catch (e) {
+        quests = JSON.parse(JSON.stringify(DEFAULT_QUESTS));
+      }
+
+      try {
+        const savedIcons = localStorage.getItem(STORAGE_KEY_ICONS);
+        customIcons = savedIcons ? JSON.parse(savedIcons) : {};
+      } catch (e) {
+        customIcons = {};
+      }
+
+      try {
+        const savedPricing = localStorage.getItem(STORAGE_KEY_PRICING);
+        customPricing = (savedPricing && JSON.parse(savedPricing).length)
+          ? JSON.parse(savedPricing)
+          : JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
+      } catch (e) {
+        customPricing = JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
+      }
+    }
+
+    function saveQuests() {
+      try { localStorage.setItem(STORAGE_KEY_QUESTS, JSON.stringify(quests)); } catch (e) {}
+    }
+
+    function saveCustomIcons() {
+      try { localStorage.setItem(STORAGE_KEY_ICONS, JSON.stringify(customIcons)); } catch (e) {}
+    }
+
+    function saveCustomPricing() {
+      try { localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(customPricing)); } catch (e) {}
+    }
+
+    /* ============================================================================
+       四、自訂委託價目表與按鈕圖案渲染
+       ============================================================================ */
+    function formatCategoryLabel(item) {
+      return item.price ? `${item.name}（${item.price}）` : item.name;
+    }
+
+    function populateCategorySelects() {
+      const selects = [document.getElementById('q-category'), document.getElementById('edit-category')];
+      selects.forEach((sel) => {
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '';
+        customPricing.forEach((item) => {
+          const opt = document.createElement('option');
+          const label = formatCategoryLabel(item);
+          opt.value = label;
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+        if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
+    function renderCustomPricingSettings() {
+      const list = document.getElementById('custom-pricing-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      customPricing.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl bg-[#dcc59e]/65 border border-[#b08d5e]/55';
+        row.innerHTML = `
+          <div class="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-[#f3e7cf] rounded-lg border border-[#b08d5e]">
+            ${getCategoryEmblemSVG(item.name, 'w-8 h-8')}
+          </div>
+          <input type="text" value="${item.name.replace(/"/g, '&quot;')}" onchange="updatePriceItem(${idx}, 'name', this.value)" placeholder="項目名稱（如：半身立繪）" class="flex-1 px-3 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs sm:text-sm font-bold text-[#2d1c10]" />
+          <input type="text" value="${(item.price || '').replace(/"/g, '&quot;')}" onchange="updatePriceItem(${idx}, 'price', this.value)" placeholder="參考價錢（如：約 3,000 ~ 4,500 TWD）" class="flex-1 px-3 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs sm:text-sm text-[#8a241b] font-bold" />
+          ${customPricing.length > 1 ? `<button type="button" onclick="removePriceItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#8a241b] hover:text-white text-xs font-bold text-[#2d1c10] transition"><i class="fa-solid fa-trash"></i></button>` : ''}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updatePriceItem(idx, field, val) {
+      if (!customPricing[idx]) return;
+      customPricing[idx][field] = val.trim();
+      saveCustomPricing();
+      populateCategorySelects();
+      renderCustomPricingSettings();
+      showToast('委託項目與價目表已更新！');
+    }
+
+    function addCustomPriceItem() {
+      customPricing.push({ id: `custom_${Date.now()}`, name: '新委託項目', price: '約 2,000 ~ 4,000 TWD' });
+      saveCustomPricing();
+      populateCategorySelects();
+      renderCustomPricingSettings();
+      showToast('已新增一項委託價目');
+    }
+
+    function removePriceItem(idx) {
+      if (customPricing.length <= 1) return;
+      customPricing.splice(idx, 1);
+      saveCustomPricing();
+      populateCategorySelects();
+      renderCustomPricingSettings();
+      showToast('已刪除該委託項目');
+    }
+
+    function resetCustomPricing() {
+      customPricing = JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
+      saveCustomPricing();
+      populateCategorySelects();
+      renderCustomPricingSettings();
+      showToast('已恢復預設委託項目與價目表');
+    }
+
+    function renderButtonIconHTML(val) {
+      const v = (val || '').trim();
+      if (!v) return '<i class="fa-solid fa-star"></i>';
+      if (v.startsWith('http://') || v.startsWith('https://') || v.startsWith('data:image')) {
+        return `<img src="${v}" alt="icon" class="w-4 h-4 object-contain inline-block rounded-sm" onerror="this.style.display='none'" />`;
+      }
+      if (v.startsWith('fa-')) {
+        return `<i class="${v}"></i>`;
+      }
+      return `<span class="text-sm leading-none">${v}</span>`;
+    }
+
+    function applyAllButtonIcons() {
+      Object.keys(DEFAULT_ICON_CONFIG).forEach((key) => {
+        const slot = document.getElementById(`icon-slot-${key}`);
+        if (!slot) return;
+        const val = customIcons[key] || DEFAULT_ICON_CONFIG[key].value;
+        slot.innerHTML = renderButtonIconHTML(val);
+      });
+    }
+
+    function renderCustomIconSettings() {
+      const container = document.getElementById('custom-icon-settings-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      Object.entries(DEFAULT_ICON_CONFIG).forEach(([key, cfg]) => {
+        const currentVal = customIcons[key] || cfg.value;
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl bg-[#dcc59e]/65 border border-[#b08d5e]/55 space-y-2.5';
+
+        const presetBtns = cfg.presets.map((p) => {
+          const preview = p.startsWith('fa-') ? `<i class="${p}"></i>` : p;
+          return `<button type="button" onclick="updateSingleButtonIcon('${key}', '${p.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-[#f5ebd6] hover:bg-[#d89b28] hover:text-[#231105] border border-[#a88456] flex items-center justify-center text-sm transition">${preview}</button>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-[#2d1c10]">${cfg.label}</span>
+            <span class="px-2 py-0.5 rounded bg-[#261409] text-[#f5d08a] text-xs flex items-center gap-1.5">
+              預覽：${renderButtonIconHTML(currentVal)}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">${presetBtns}</div>
+          <input type="text" value="${currentVal.replace(/"/g, '&quot;')}" onchange="updateSingleButtonIcon('${key}', this.value)" placeholder="輸入 Emoji、fa-solid fa-... 或圖片網址" class="w-full px-2.5 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs text-[#2d1c10]" />
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateSingleButtonIcon(key, newVal) {
+      customIcons[key] = (newVal || '').trim() || DEFAULT_ICON_CONFIG[key].value;
+      saveCustomIcons();
+      applyAllButtonIcons();
+      renderCustomIconSettings();
+      showToast('按鈕圖案已更新！');
+    }
+
+    function resetCustomIcons() {
+      customIcons = {};
+      saveCustomIcons();
+      applyAllButtonIcons();
+      renderCustomIconSettings();
+      showToast('已恢復全部按鈕預設圖示');
+    }
+
+    /* ============================================================================
+       五、公會佈告欄渲染（橫向「上 4 下 4」並排釘法）
+       ============================================================================ */
+    function getStatusStampInfo(status) {
+      if (status === '已完成') return { cls: 'stamp-completed', text: 'QUEST 已完成・任務達成' };
+      if (status === '進行中') return { cls: 'stamp-inprogress', text: '承接中' };
+      if (status === '已查閱') return { cls: 'stamp-reviewed', text: '已查閱' };
+      return { cls: 'stamp-pending', text: '未查閱' };
+    }
+
+    function renderStarsText(count = 3) {
+      const n = Math.max(1, Math.min(5, Number(count) || 3));
+      return '★'.repeat(n);
+    }
+
+    function renderPinnedBoard(newlyPinnedId = null) {
+      const canvas = document.getElementById('pinned-notes-canvas');
+      if (!canvas) return;
+
+      const visibleNotes = quests.slice(0, 8);
+      document.getElementById('board-visible-count').textContent = visibleNotes.length;
+      document.getElementById('board-total-count').textContent = quests.length;
+
+      const stageWidth = canvas.parentElement ? canvas.parentElement.clientWidth : 1080;
+      const cols = stageWidth < 520 ? 1 : (stageWidth < 820 ? 2 : 4);
+      const minGapX = 18;
+      const maxCardW = 248;
+      const cardW = cols === 1
+        ? Math.min(280, stageWidth - 32)
+        : Math.min(maxCardW, Math.floor((stageWidth - (cols + 1) * minGapX) / cols));
+      const cardH = 290;
+      const gapX = cols === 1 ? 0 : Math.max(minGapX, Math.min(34, Math.floor((stageWidth - cols * cardW) / (cols + 1))));
+      const gapY = 24;
+      const rows = Math.ceil(visibleNotes.length / cols);
+
+      canvas.style.width = cols === 1 ? '100%' : `${cols * cardW + (cols + 1) * gapX}px`;
+      canvas.style.height = `${Math.max(610, rows * (cardH + gapY) + 28)}px`;
+      canvas.innerHTML = '';
+
+      visibleNotes.forEach((q, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const left = cols === 1 ? Math.max(8, (stageWidth - cardW) / 2) : gapX + col * (cardW + gapX);
+        const top = 12 + row * (cardH + gapY);
+
+        const baseRot = ((idx * 7) % 5 - 2) * 0.85;
+        const chipClass = `parchment-chipped-${(idx % 3) + 1}`;
+        const isDropped = droppedQuestIds.has(q.id);
+        const isTorn = tornQuestIds.has(q.id);
+
+        if (isDropped) return;
+
+        if (isTorn) {
+          const stub = document.createElement('div');
+          stub.className = 'parchment-sheet parchment-torn-stub absolute rounded-t-sm';
+          stub.style.width = `${cardW}px`;
+          stub.style.height = '44px';
+          stub.style.left = `${left}px`;
+          stub.style.top = `${top}px`;
+          stub.style.transform = `rotate(${baseRot}deg)`;
+          stub.innerHTML = `<div class="guild-thumbtack"></div>`;
+          canvas.appendChild(stub);
+          return;
+        }
+
+        const stamp = getStatusStampInfo(q.status);
+        const rewardName = q.rewardDisplay || getRandomWhimsicalReward(q.id);
+        const noteEl = document.createElement('article');
+        noteEl.className = `pinned-quest-note parchment-sheet ${chipClass} absolute rounded-sm px-3.5 pt-7 pb-3 flex flex-col justify-between`;
+        if (newlyPinnedId && q.id === newlyPinnedId) {
+          noteEl.classList.add('just-pinned-slam');
+          setTimeout(() => noteEl.classList.remove('just-pinned-slam'), 650);
+        }
+
+        noteEl.style.width = `${cardW}px`;
+        noteEl.style.height = `${cardH}px`;
+        noteEl.style.left = `${left}px`;
+        noteEl.style.top = `${top}px`;
+        noteEl.style.setProperty('--base-rot', `${baseRot}deg`);
+        noteEl.style.transform = `rotate(${baseRot}deg)`;
+        noteEl.dataset.questId = q.id;
+        noteEl.dataset.baseRot = String(baseRot);
+
+        noteEl.innerHTML = `
+          <div class="guild-thumbtack"></div>
+
+          <!-- 頂部序號與狀態印章 -->
+          <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-bold text-[#634732]">
+            <span class="truncate">${q.id}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-sans font-black flex-shrink-0 ${stamp.cls}">${stamp.text}</span>
+          </div>
+
+          <!-- 放大置中星等與任務標題 -->
+          <div class="text-center mt-0.5">
+            <div class="text-[#8a241b] text-sm sm:text-base tracking-widest leading-none mb-1">${renderStarsText(q.stars)}</div>
+            <h3 class="font-serif font-black text-sm sm:text-[15px] text-[#2d1c10] leading-tight line-clamp-1">${q.title}</h3>
+          </div>
+
+          <!-- 放大無底影狩獵圖騰 -->
+          <div class="my-0.5 flex items-center justify-center">
+            ${getCategoryEmblemSVG(q.category, 'w-14 h-14 sm:w-16 sm:h-16')}
+          </div>
+
+          <!-- 精準兩行摘要框 -->
+          <div class="bg-[#d7be96]/65 border border-[#b08d5e]/45 rounded-md px-2 py-1.5 text-[11px] text-[#3a2415] leading-[1.38] h-[38px] overflow-hidden">
+            <p class="line-clamp-2">${q.desc}</p>
+          </div>
+
+          <!-- 底部虛線與上下兩列分排 -->
+          <div class="border-t border-dashed border-[#8c6436]/55 pt-1.5 mt-1.5 text-[11px] space-y-0.5">
+            <div class="flex items-center gap-1 text-[#4a301c] font-bold truncate">
+              <i class="fa-solid fa-user-shield text-[#8a241b] text-[10px] w-3 text-center"></i>
+              <span class="truncate">${q.client}</span>
+            </div>
+            <div class="flex items-center gap-1 text-[#8a241b] font-bold truncate">
+              <i class="fa-solid fa-gift text-[10px] w-3 text-center"></i>
+              <span class="truncate">${rewardName}</span>
+            </div>
+          </div>
+        `;
+
+        bindNoteDragAndTear(noteEl, q);
+        canvas.appendChild(noteEl);
+      });
+    }
+
+    /* ============================================================================
+       六、自然 Q 彈拉扯、彈簧回彈與真實空氣飄落撕紙物理
+       ============================================================================ */
+    function bindNoteDragAndTear(noteEl, quest) {
+      let isPointerDown = false;
+      let startX = 0;
+      let startY = 0;
+      let curDx = 0;
+      let curDy = 0;
+      let lastDx = 0;
+      let lastDy = 0;
+      let velX = 0;
+      let velY = 0;
+      let rafId = null;
+      let springAnimId = null;
+      let hasMoved = false;
+
+      const baseRot = parseFloat(noteEl.dataset.baseRot || '0');
+
+      function applyElasticTransform(dx, dy) {
+        const pullDown = Math.max(0, dy);
+        const resistance = 1 / (1 + pullDown * 0.0042);
+        const effX = dx * 0.55;
+        const effY = dy * resistance;
+        const rot = baseRot + Math.max(-16, Math.min(16, dx * 0.09));
+        const stretchY = 1 + Math.min(0.085, pullDown * 0.00055);
+        const squashX = 1 - Math.min(0.035, pullDown * 0.00022);
+        const skewX = Math.max(-6, Math.min(6, dx * 0.035));
+
+        noteEl.style.transform = `translate3d(${effX.toFixed(1)}px, ${effY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${squashX.toFixed(3)}, ${stretchY.toFixed(3)}) skewX(${skewX.toFixed(2)}deg)`;
+      }
+
+      function runSpringReturn(fromDx, fromDy, initVx, initVy) {
+        if (springAnimId) cancelAnimationFrame(springAnimId);
+        let x = fromDx;
+        let y = fromDy;
+        let vx = initVx * 0.45;
+        let vy = initVy * 0.45;
+        const stiffness = 0.16;
+        const damping = 0.74;
+
+        noteEl.classList.add('is-dragging');
+
+        function step() {
+          const ax = -stiffness * x;
+          const ay = -stiffness * y;
+          vx = (vx + ax) * damping;
+          vy = (vy + ay) * damping;
+          x += vx;
+          y += vy;
+
+          applyElasticTransform(x, y);
+
+          if (Math.abs(x) < 0.35 && Math.abs(y) < 0.35 && Math.abs(vx) < 0.25 && Math.abs(vy) < 0.25) {
+            noteEl.classList.remove('is-dragging');
+            noteEl.style.transform = `rotate(${baseRot}deg)`;
+            springAnimId = null;
+            return;
+          }
+          springAnimId = requestAnimationFrame(step);
+        }
+        springAnimId = requestAnimationFrame(step);
+      }
+
+      function onPointerDown(e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.stopPropagation();
+        if (springAnimId) {
+          cancelAnimationFrame(springAnimId);
+          springAnimId = null;
+        }
+        isPointerDown = true;
+        hasMoved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        curDx = 0;
+        curDy = 0;
+        lastDx = 0;
+        lastDy = 0;
+        velX = 0;
+        velY = 0;
+
+        noteEl.classList.add('is-dragging');
+
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isPointerDown) return;
+        const pt = e.touches ? e.touches[0] : e;
+        curDx = pt.clientX - startX;
+        curDy = pt.clientY - startY;
+
+        if (Math.hypot(curDx, curDy) > 6) {
+          hasMoved = true;
+          if (e.cancelable) e.preventDefault();
+        }
+
+        velX = curDx - lastDx;
+        velY = curDy - lastDy;
+        lastDx = curDx;
+        lastDy = curDy;
+
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            if (!isPointerDown) return;
+            applyElasticTransform(curDx, curDy);
+
+            if (curDy > 132) {
+              cleanupListeners();
+              isPointerDown = false;
+              tearQuestNoteOff(noteEl, quest, curDx, curDy, velX, velY);
+            }
+          });
+        }
+      }
+
+      function cleanupListeners() {
+        window.removeEventListener('mousemove', onPointerMove);
+        window.removeEventListener('mouseup', onPointerUp);
+        window.removeEventListener('touchmove', onPointerMove);
+        window.removeEventListener('touchend', onPointerUp);
+      }
+
+      function onPointerUp() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        cleanupListeners();
+
+        if (!hasMoved) {
+          noteEl.classList.remove('is-dragging');
+          noteEl.style.transform = `rotate(${baseRot}deg)`;
+          openNoteDetailModal(quest);
+          return;
+        }
+
+        runSpringReturn(curDx, curDy, velX, velY);
+      }
+
+      noteEl.addEventListener('mousedown', onPointerDown);
+      noteEl.addEventListener('touchstart', onPointerDown, { passive: true });
+    }
+
+    function tearQuestNoteOff(noteEl, quest, dx, dy, velX, velY) {
+      SoundFX.playPaperTear();
+      const rect = noteEl.getBoundingClientRect();
+      const origW = noteEl.offsetWidth || rect.width;
+      const origH = noteEl.offsetHeight || rect.height;
+
+      spawnPaperCrumbs(rect.left + origW * 0.5, rect.top + 38);
+
+      const fallingClone = document.createElement('div');
+      fallingClone.className = 'parchment-sheet rounded-b-sm px-3.5 pt-3 pb-3 flex flex-col justify-between overflow-hidden';
+      fallingClone.innerHTML = noteEl.innerHTML;
+      const pinEl = fallingClone.querySelector('.guild-thumbtack');
+      if (pinEl) pinEl.remove();
+
+      const dropH = Math.max(180, origH - 28);
+      fallingClone.style.position = 'fixed';
+      fallingClone.style.left = '0px';
+      fallingClone.style.top = '0px';
+      fallingClone.style.width = `${origW}px`;
+      fallingClone.style.height = `${dropH}px`;
+      fallingClone.style.zIndex = '80';
+      fallingClone.style.pointerEvents = 'none';
+      fallingClone.style.willChange = 'transform, opacity';
+      fallingClone.style.clipPath = 'polygon(0% 8%, 12% 2%, 25% 9%, 38% 1%, 52% 8%, 66% 2%, 79% 9%, 91% 3%, 100% 8%, 100% 100%, 0% 100%)';
+      fallingClone.style.transform = `translate3d(${rect.left.toFixed(1)}px, ${(rect.top + 28).toFixed(1)}px, 0)`;
+      document.body.appendChild(fallingClone);
+
+      tornQuestIds.add(quest.id);
+      renderPinnedBoard();
+
+      fallingSheets.push({
+        el: fallingClone,
+        mode: 'flutter',
+        x: rect.left,
+        y: rect.top + 28,
+        vx: Math.max(-5.5, Math.min(5.5, velX * 0.48 + dx * 0.025)),
+        vy: Math.max(1.5, Math.min(6.0, velY * 0.4 + 1.8)),
+        rot: 0,
+        vRot: 0,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 1,
+        delayMs: 0
+      });
+      ensurePhysicsLoop();
+
+      showToast(`「${quest.title}」被撕下來飄落了！按「重新整理」可重新釘回`);
+    }
+
+    function spawnPaperCrumbs(cx, cy) {
+      for (let i = 0; i < 7; i++) {
+        const crumb = document.createElement('div');
+        crumb.style.position = 'fixed';
+        crumb.style.left = `${cx + (Math.random() - 0.5) * 90}px`;
+        crumb.style.top = `${cy + (Math.random() - 0.5) * 12}px`;
+        crumb.style.width = `${5 + Math.random() * 5}px`;
+        crumb.style.height = `${4 + Math.random() * 4}px`;
+        crumb.style.backgroundColor = '#e6d3b1';
+        crumb.style.borderRadius = '2px';
+        crumb.style.zIndex = '82';
+        crumb.style.pointerEvents = 'none';
+        document.body.appendChild(crumb);
+
+        let x = 0;
+        let y = 0;
+        let vx = (Math.random() - 0.5) * 5;
+        let vy = -1 - Math.random() * 2.5;
+        let rot = Math.random() * 360;
+        let life = 1;
+
+        function stepCrumb() {
+          vy += 0.22;
+          vx *= 0.96;
+          x += vx;
+          y += vy;
+          rot += vx * 8;
+          life -= 0.03;
+          crumb.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg)`;
+          crumb.style.opacity = Math.max(0, life).toFixed(2);
+          if (life <= 0) {
+            crumb.remove();
+            return;
+          }
+          requestAnimationFrame(stepCrumb);
+        }
+        requestAnimationFrame(stepCrumb);
+      }
+    }
+
+    /* ============================================================================
+       七、物理掉落小物件系統（統一 60fps 連貫物理引擎：任務單滑落 + 紙團）
+       ============================================================================ */
+    const physicsProps = [];
+    const fallingSheets = [];
+    let physicsLoopRunning = false;
+    let lastPhysicsTime = 0;
+
+    function createPhysicsProp({ type, x, y, vx = 0, vy = 0 }) {
+      if (physicsProps.length >= 24) {
+        const oldest = physicsProps.shift();
+        if (oldest && oldest.el) oldest.el.remove();
+      }
+
+      const el = document.createElement('div');
+      el.className = 'physics-prop';
+
+      const radius = 22;
+      el.style.width = '44px';
+      el.style.height = '44px';
+      el.innerHTML = `
+        <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-lg">
+          <polygon points="18,10 38,8 52,18 56,36 46,52 26,56 12,44 10,24" fill="#e6d3b1" stroke="#7d5b34" stroke-width="2"/>
+          <polyline points="18,10 30,26 52,18" fill="none" stroke="#a68356" stroke-width="2"/>
+          <polyline points="12,44 30,26 46,52" fill="none" stroke="#967247" stroke-width="2"/>
+          <polygon points="30,26 44,32 34,44" fill="#cbb289"/>
+        </svg>`;
+
+      document.body.appendChild(el);
+
+      const propObj = {
+        id: Math.random().toString(36).slice(2),
+        type,
+        el,
+        x,
+        y,
+        vx,
+        vy,
+        rot: (Math.random() - 0.5) * 20,
+        vRot: (Math.random() - 0.5) * 8,
+        radius,
+        isGrabbed: false,
+        squashX: 1,
+        squashY: 1,
+        removed: false
+      };
+
+      bindPropDrag(propObj);
+      physicsProps.push(propObj);
+      ensurePhysicsLoop();
+      return propObj;
+    }
+
+    function bindPropDrag(prop) {
+      let lastX = 0;
+      let lastY = 0;
+
+      function onDown(e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.stopPropagation();
+        prop.isGrabbed = true;
+        const pt = e.touches ? e.touches[0] : e;
+        lastX = pt.clientX;
+        lastY = pt.clientY;
+        prop.vx = 0;
+        prop.vy = 0;
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+      }
+
+      function onMove(e) {
+        if (!prop.isGrabbed) return;
+        const pt = e.touches ? e.touches[0] : e;
+        if (e.cancelable) e.preventDefault();
+        prop.vx = (pt.clientX - lastX) * 0.75;
+        prop.vy = (pt.clientY - lastY) * 0.75;
+        prop.x = pt.clientX;
+        prop.y = pt.clientY;
+        lastX = pt.clientX;
+        lastY = pt.clientY;
+      }
+
+      function onUp() {
+        if (!prop.isGrabbed) return;
+        prop.isGrabbed = false;
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+      }
+
+      prop.el.addEventListener('mousedown', onDown);
+      prop.el.addEventListener('touchstart', onDown, { passive: true });
+    }
+
+    function ensurePhysicsLoop() {
+      if (physicsLoopRunning) return;
+      physicsLoopRunning = true;
+      lastPhysicsTime = performance.now();
+
+      function step(now) {
+        const rawDt = (now - lastPhysicsTime) / 16.6667;
+        lastPhysicsTime = now;
+        const dt = Math.min(2.2, Math.max(0.5, rawDt || 1));
+
+        const floorY = window.innerHeight - 30;
+        const leftWall = 26;
+        const rightWall = window.innerWidth - 26;
+
+        for (let i = fallingSheets.length - 1; i >= 0; i--) {
+          const s = fallingSheets[i];
+          if (s.delayMs > 0) {
+            s.delayMs -= dt * 16.6667;
+            continue;
+          }
+
+          if (s.mode === 'flutter') {
+            s.phase += 0.075 * dt;
+            s.vx = s.vx * Math.pow(0.94, dt) + Math.sin(s.phase) * 0.45 * dt;
+            s.vy = Math.min(5.2, s.vy * Math.pow(0.97, dt) + 0.13 * dt);
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+
+            const swayRot = Math.sin(s.phase) * 15 + s.vx * 1.8;
+            const flipScaleX = 0.95 + Math.cos(s.phase * 1.15) * 0.05;
+
+            if (s.y > window.innerHeight - 150) {
+              s.opacity = Math.max(0, s.opacity - 0.042 * dt);
+            }
+            s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${swayRot.toFixed(1)}deg) scaleX(${flipScaleX.toFixed(3)})`;
+          } else {
+            s.phase += 0.055 * dt;
+            s.vx = s.vx * Math.pow(0.96, dt) + Math.sin(s.phase) * 0.22 * dt;
+            s.vy = Math.min(8.2, s.vy + 0.23 * dt);
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.rot += s.vRot * dt;
+            s.vRot *= Math.pow(0.985, dt);
+
+            if (s.y > window.innerHeight - 145) {
+              s.opacity = Math.max(0, s.opacity - 0.045 * dt);
+            }
+            s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${s.rot.toFixed(1)}deg)`;
+          }
+
+          s.el.style.opacity = s.opacity.toFixed(2);
+          if (s.opacity <= 0.02 || s.y > window.innerHeight + 90) {
+            s.el.remove();
+            fallingSheets.splice(i, 1);
+          }
+        }
+
+        for (let i = physicsProps.length - 1; i >= 0; i--) {
+          const p = physicsProps[i];
+          if (p.removed) {
+            physicsProps.splice(i, 1);
+            continue;
+          }
+
+          p.squashX += (1 - p.squashX) * Math.min(1, 0.16 * dt);
+          p.squashY += (1 - p.squashY) * Math.min(1, 0.16 * dt);
+
+          if (!p.isGrabbed) {
+            p.vy += 0.52 * dt;
+            p.vx *= Math.pow(0.985, dt);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vRot * dt;
+            p.vRot *= Math.pow(0.94, dt);
+
+            if (p.y > floorY) {
+              if (p.vy > 3.2) {
+                p.squashX = 1.12;
+                p.squashY = 0.88;
+              }
+              p.y = floorY;
+              p.vy = -p.vy * 0.35;
+              p.vx *= 0.84;
+              if (Math.abs(p.vy) < 0.8) p.vy = 0;
+            }
+
+            if (p.x < leftWall) {
+              p.x = leftWall;
+              p.vx = -p.vx * 0.65;
+            } else if (p.x > rightWall) {
+              p.x = rightWall;
+              p.vx = -p.vx * 0.65;
+            }
+          }
+
+          p.el.style.transform = `translate3d(${(p.x - p.radius).toFixed(1)}px, ${(p.y - p.radius).toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${p.squashX.toFixed(3)}, ${p.squashY.toFixed(3)})`;
+        }
+
+        if (physicsProps.length > 0 || fallingSheets.length > 0) {
+          requestAnimationFrame(step);
+        } else {
+          physicsLoopRunning = false;
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function clearAllPhysicsProps() {
+      while (physicsProps.length > 0) {
+        const p = physicsProps.pop();
+        if (p && p.el) p.el.remove();
+      }
+      while (fallingSheets.length > 0) {
+        const s = fallingSheets.pop();
+        if (s && s.el) s.el.remove();
+      }
+    }
+
+    /* ============================================================================
+       八、敲擊木板 10 下彩蛋（任務單連同圖釘從原位連貫滑落）
+       ============================================================================ */
+    function handleBoardWoodKnock(e) {
+      if (e.target.closest('.pinned-quest-note') || e.target.closest('button')) return;
+
+      boardKnockCount++;
+      SoundFX.playWoodKnock(Math.min(10, boardKnockCount));
+
+      const boardEl = document.getElementById('view-board');
+      if (boardEl) {
+        boardEl.classList.remove('board-shaking');
+        void boardEl.offsetWidth;
+        boardEl.classList.add('board-shaking');
+      }
+
+      if (boardKnockCount >= 10) {
+        boardKnockCount = 0;
+
+        const notes = Array.from(document.querySelectorAll('.pinned-quest-note'));
+        const snapshots = [];
+        notes.forEach((n, idx) => {
+          const qId = n.dataset.questId;
+          const qObj = quests.find((item) => item.id === qId);
+          if (qObj && !tornQuestIds.has(qId) && !droppedQuestIds.has(qId)) {
+            const rect = n.getBoundingClientRect();
+            const origW = n.offsetWidth || rect.width;
+            const origH = n.offsetHeight || rect.height;
+            const baseRot = parseFloat(n.dataset.baseRot || '0');
+            if (rect.width > 0 && rect.height > 0) {
+              snapshots.push({
+                nodeClone: n.cloneNode(true),
+                quest: qObj,
+                rect,
+                origW,
+                origH,
+                baseRot,
+                delayMs: idx * 35
+              });
+            }
+          }
+        });
+
+        snapshots.forEach((snap) => droppedQuestIds.add(snap.quest.id));
+        renderPinnedBoard();
+
+        snapshots.forEach((snap) => {
+          const { nodeClone: wholeClone, rect, origW, origH, baseRot, delayMs } = snap;
+          wholeClone.classList.remove('pinned-quest-note', 'just-pinned-slam', 'is-dragging');
+          wholeClone.style.position = 'fixed';
+          wholeClone.style.boxSizing = 'border-box';
+          wholeClone.style.left = '0px';
+          wholeClone.style.top = '0px';
+          wholeClone.style.width = `${origW}px`;
+          wholeClone.style.height = `${origH}px`;
+          wholeClone.style.margin = '0';
+          wholeClone.style.zIndex = '80';
+          wholeClone.style.pointerEvents = 'none';
+          wholeClone.style.willChange = 'transform, opacity';
+          wholeClone.style.transformOrigin = '50% 50%';
+          wholeClone.style.transform = `translate3d(${rect.left.toFixed(1)}px, ${rect.top.toFixed(1)}px, 0) rotate(${baseRot.toFixed(1)}deg)`;
+          document.body.appendChild(wholeClone);
+
+          fallingSheets.push({
+            el: wholeClone,
+            mode: 'slide',
+            x: rect.left,
+            y: rect.top,
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: 1.4 + Math.random() * 0.8,
+            rot: baseRot,
+            vRot: (Math.random() - 0.5) * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            opacity: 1,
+            delayMs
+          });
+        });
+
+        if (snapshots.length > 0) {
+          ensurePhysicsLoop();
+          showToast('咚咚！敲滿 10 下把任務單全都震落下來了！按「重新整理」可重新釘回');
+        }
+      }
+    }
+
+    function refreshBoardAndCleanProps() {
+      tornQuestIds.clear();
+      droppedQuestIds.clear();
+      clearAllPhysicsProps();
+      boardKnockCount = 0;
+      SoundFX.playPinHammer();
+      renderPinnedBoard();
+      showToast('已重新整理佈告欄，所有任務單已重新釘好並收拾乾淨！');
+    }
+
+    /* ============================================================================
+       九、分頁切換、卷軸表單發佈（取消揉成紙團丟地上）、序號查詢與小密碼驗證修改
+       ============================================================================ */
+    function switchView(viewName) {
+      ['board', 'lookup', 'settings'].forEach((v) => {
+        const sec = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== viewName);
+        if (tab) {
+          if (v === viewName) {
+            tab.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow';
+          } else {
+            tab.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]';
+          }
+        }
+      });
+
+      if (viewName === 'board') renderPinnedBoard();
+      if (viewName === 'settings') {
+        renderCustomPricingSettings();
+        renderCustomIconSettings();
+      }
+    }
+
+    function setFormStars(n) {
+      currentFormStars = n;
+      const icons = document.querySelectorAll('#form-star-selector i');
+      icons.forEach((icon) => {
+        const s = Number(icon.dataset.star);
+        if (s <= n) {
+          icon.className = 'fa-solid fa-star text-[#8a241b] transition-transform hover:scale-110';
+        } else {
+          icon.className = 'fa-regular fa-star text-[#b88963] transition-transform hover:scale-110';
+        }
+      });
+    }
+
+    function updateFormEmblemPreview() {
+      const cat = document.getElementById('q-category').value;
+      const box = document.getElementById('form-emblem-preview');
+      if (box) box.innerHTML = getCategoryEmblemSVG(cat, 'w-20 h-20');
+    }
+
+    let isCrumplingDrawer = false;
+
+    function openQuestFormDrawer() {
+      isCrumplingDrawer = false;
+      populateCategorySelects();
+      setFormStars(4);
+      updateFormEmblemPreview();
+      const drawer = document.getElementById('quest-form-drawer');
+      const sheet = document.getElementById('quest-form-scroll-sheet');
+      drawer.classList.remove('hidden');
+      if (sheet) {
+        sheet.classList.remove('paper-crumple-toss', 'scroll-unroll-center');
+        void sheet.offsetWidth;
+        sheet.classList.add('scroll-unroll-center');
+      }
+      SoundFX.playScrollUnroll();
+    }
+
+    function closeQuestFormDrawer(crumpleToBall = false) {
+      const drawer = document.getElementById('quest-form-drawer');
+      const sheet = document.getElementById('quest-form-scroll-sheet');
+      if (!drawer || drawer.classList.contains('hidden')) return;
+
+      if (!crumpleToBall || !sheet) {
+        drawer.classList.add('hidden');
+        return;
+      }
+
+      if (isCrumplingDrawer) return;
+      isCrumplingDrawer = true;
+
+      const rect = sheet.getBoundingClientRect();
+      SoundFX.playPaperCrumple();
+      sheet.classList.remove('scroll-unroll-center');
+      sheet.classList.add('paper-crumple-toss');
+
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+        sheet.classList.remove('paper-crumple-toss');
+        isCrumplingDrawer = false;
+
+        createPhysicsProp({
+          type: 'crumpled-paper',
+          x: rect.left + rect.width * 0.5,
+          y: rect.top + rect.height * 0.55,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -2.5
+        });
+        showToast('羊皮紙已揉成紙團丟在佈告欄地上！可隨時抓起拋甩喔～');
+      }, 330);
+    }
+
+    function handleNewQuestSubmit(e) {
+      e.preventDefault();
+      const randNum = Math.floor(1000 + Math.random() * 9000);
+      const newCode = `GUILD-2026-${randNum}`;
+      const title = document.getElementById('q-title').value.trim();
+      const client = document.getElementById('q-client').value.trim();
+      const category = document.getElementById('q-category').value;
+      const budget = document.getElementById('q-budget').value.trim() || '待議';
+      const deadline = '待店主查閱後決定';
+      const notes = document.getElementById('q-notes').value.trim() || '無特殊限制';
+      const desc = document.getElementById('q-desc').value.trim();
+      const contact = document.getElementById('q-contact').value.trim();
+      const passcode = document.getElementById('q-passcode').value.trim();
+      const secretRef = document.getElementById('q-secret-ref').value.trim();
+
+      const newQuest = {
+        id: newCode,
+        title,
+        category,
+        stars: currentFormStars,
+        client,
+        rewardDisplay: getRandomWhimsicalReward(newCode),
+        secretBudget: budget,
+        deadline,
+        notes,
+        desc,
+        status: '未查閱',
+        passcode,
+        contact,
+        secretRef
+      };
+
+      quests.unshift(newQuest);
+      saveQuests();
+
+      document.getElementById('new-quest-form').reset();
+      closeQuestFormDrawer(false);
+      switchView('board');
+      SoundFX.playPinHammer();
+      renderPinnedBoard(newCode);
+
+      document.getElementById('modal-issued-code').textContent = newCode;
+      document.getElementById('success-modal').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('success-modal').classList.add('hidden');
+    }
+
+    function copyIssuedCode() {
+      const code = document.getElementById('modal-issued-code').textContent;
+      copyTextFallback(code);
+      showToast(`已複製序號：${code}`);
+    }
+
+    function goToLookupFromModal() {
+      const code = document.getElementById('modal-issued-code').textContent;
+      closeSuccessModal();
+      switchView('lookup');
+      quickFillLookup(code);
+    }
+
+    function openNoteDetailModal(quest) {
+      document.getElementById('detail-code').textContent = quest.id;
+      const stamp = getStatusStampInfo(quest.status);
+      const stEl = document.getElementById('detail-status');
+      stEl.textContent = stamp.text;
+      stEl.className = `px-2 py-0.5 rounded text-[11px] font-black ${stamp.cls}`;
+
+      document.getElementById('detail-stars').textContent = renderStarsText(quest.stars);
+      document.getElementById('detail-title').textContent = quest.title;
+      document.getElementById('detail-emblem').innerHTML = getCategoryEmblemSVG(quest.category);
+      document.getElementById('detail-category').textContent = quest.category;
+      document.getElementById('detail-client').textContent = quest.client;
+      document.getElementById('detail-reward').textContent = quest.rewardDisplay || getRandomWhimsicalReward(quest.id);
+      document.getElementById('detail-desc').textContent = quest.desc;
+      document.getElementById('detail-notes').textContent = quest.notes || '無特殊限制';
+
+      document.getElementById('detail-crumple-btn').onclick = () => {
+        closeNoteDetailModal();
+        crumpleQuestIntoPaperBall(quest);
+      };
+
+      document.getElementById('detail-goto-edit-btn').onclick = () => {
+        closeNoteDetailModal();
+        switchView('lookup');
+        quickFillLookup(quest.id);
+      };
+
+      document.getElementById('note-detail-modal').classList.remove('hidden');
+    }
+
+    function closeNoteDetailModal() {
+      document.getElementById('note-detail-modal').classList.add('hidden');
+    }
+
+    function crumpleQuestIntoPaperBall(quest) {
+      SoundFX.playPaperCrumple();
+      tornQuestIds.add(quest.id);
+      renderPinnedBoard();
+
+      createPhysicsProp({
+        type: 'crumpled-paper',
+        x: window.innerWidth * (0.35 + Math.random() * 0.3),
+        y: 180,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -3
+      });
+      showToast(`已把「${quest.title}」揉成紙團丟在地上！`);
+    }
+
+    function quickFillLookup(code) {
+      document.getElementById('lookup-code-input').value = code;
+      performLookup(code);
+    }
+
+    function handleLookupSubmit(e) {
+      e.preventDefault();
+      const code = document.getElementById('lookup-code-input').value.trim().toUpperCase();
+      performLookup(code);
+    }
+
+    function performLookup(code) {
+      const found = quests.find((q) => q.id.toUpperCase() === code.toUpperCase());
+      const resBox = document.getElementById('lookup-result-box');
+
+      if (!found) {
+        resBox.classList.add('hidden');
+        showToast('找不到此委託序號，請確認是否輸入正確！');
+        return;
+      }
+
+      currentEditingQuestId = found.id;
+      document.getElementById('lookup-res-id').textContent = found.id;
+      document.getElementById('lookup-res-stars').textContent = renderStarsText(found.stars);
+      const stamp = getStatusStampInfo(found.status);
+      const stEl = document.getElementById('lookup-res-status');
+      stEl.textContent = stamp.text;
+      stEl.className = `px-3 py-1 rounded-lg text-xs font-black ${stamp.cls}`;
+
+      document.getElementById('lookup-res-title').textContent = found.title;
+      document.getElementById('lookup-res-category').textContent = found.category;
+      document.getElementById('lookup-res-client').textContent = found.client;
+      document.getElementById('lookup-res-secret-budget').textContent = `${found.secretBudget || '未填寫'} ｜ ${found.deadline || '待決定'}`;
+      document.getElementById('lookup-res-desc').textContent = found.desc;
+      document.getElementById('lookup-res-notes').textContent = found.notes || '無';
+
+      document.getElementById('edit-passcode-input').value = '';
+      document.getElementById('edit-commission-form').classList.add('hidden');
+      document.getElementById('edit-unlock-bar').classList.remove('hidden');
+
+      resBox.classList.remove('hidden');
+    }
+
+    function verifyAndUnlockEdit() {
+      const quest = quests.find((q) => q.id === currentEditingQuestId);
+      if (!quest) return;
+
+      const inputPass = document.getElementById('edit-passcode-input').value.trim();
+      if (!inputPass || inputPass !== String(quest.passcode)) {
+        showToast('小密碼不正確，無法解鎖修改表單！');
+        return;
+      }
+
+      populateCategorySelects();
+      document.getElementById('edit-title').value = quest.title;
+      document.getElementById('edit-category').value = quest.category;
+      document.getElementById('edit-notes').value = quest.notes || '';
+      document.getElementById('edit-desc').value = quest.desc;
+      document.getElementById('edit-secret-append').value = '';
+
+      document.getElementById('edit-unlock-bar').classList.add('hidden');
+      document.getElementById('edit-commission-form').classList.remove('hidden');
+      showToast('小密碼驗證成功！現在可以修改委託內容了');
+    }
+
+    function cancelCommissionEdit() {
+      document.getElementById('edit-commission-form').classList.add('hidden');
+      document.getElementById('edit-unlock-bar').classList.remove('hidden');
+      document.getElementById('edit-passcode-input').value = '';
+    }
+
+    function saveCommissionEdit(e) {
+      e.preventDefault();
+      const quest = quests.find((q) => q.id === currentEditingQuestId);
+      if (!quest) return;
+
+      quest.title = document.getElementById('edit-title').value.trim();
+      quest.category = document.getElementById('edit-category').value;
+      quest.notes = document.getElementById('edit-notes').value.trim();
+      quest.desc = document.getElementById('edit-desc').value.trim();
+
+      const appendSecret = document.getElementById('edit-secret-append').value.trim();
+      if (appendSecret) {
+        quest.secretRef = quest.secretRef ? `${quest.secretRef}\n[補充] ${appendSecret}` : appendSecret;
+      }
+
+      saveQuests();
+      performLookup(quest.id);
+      renderPinnedBoard();
+      showToast('委託單修改已儲存並同步更新至公會佈告欄！');
+    }
+
+    /* ============================================================================
+       十、工具函式與初始化
+       ============================================================================ */
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-text');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('view-board').classList.contains('hidden')) {
+        renderPinnedBoard();
+      }
+    });
+
+    window.onload = function () {
+      loadState();
+      populateCategorySelects();
+      applyAllButtonIcons();
+      renderPinnedBoard();
+    };
+  </script>
+</body>
+</html>
