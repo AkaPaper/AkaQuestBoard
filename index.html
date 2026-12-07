@@ -616,7 +616,7 @@
       <h3 id="detail-title" class="font-serif font-black text-2xl text-[#2d1c10] mb-3">任務標題</h3>
 
       <div class="flex items-center gap-3 bg-[#dcc59e]/65 p-3 rounded-xl border border-[#b08d5e]/50 mb-4">
-        <div id="detail-emblem" class="w-12 h-12 flex-shrink-0 flex items-center justify-center"></div>
+        <div id="detail-emblem" class="w-14 h-14 flex-shrink-0 flex items-center justify-center"></div>
         <div class="text-xs sm:text-sm space-y-0.5">
           <div><span class="text-[#634732] font-bold">委託目標：</span><span id="detail-category" class="font-bold"></span></div>
           <div><span class="text-[#634732] font-bold">委託人：</span><span id="detail-client" class="font-bold"></span></div>
@@ -649,18 +649,42 @@
 
   <script>
     /* ============================================================================
-       一、Google 試算表直連設定（直接在此貼上你的 Apps Script .../exec 部署網址即可）
+       一、Google 試算表直連設定
+       支援 3 種免改程式碼直連方式：
+       1. 直接在下方引號貼上 Apps Script .../exec 部署網址（公開給所有訪客自動同步）
+       2. 或在網址列加上 ?gas=你的網址 打開一次，瀏覽器會自動記住並同步
+       3. 若直接把此 HTML 部署在 Apps Script 內，也會自動原生直連試算表！
        ============================================================================ */
     const GOOGLE_SHEET_GAS_URL = 'https://script.google.com/macros/s/AKfycbws2t6tAYSRM0MHPakLG82lsZyh99dkcNGewfHWv5yKweXN2TY9PZ-32TYS4iY9XCk9Yg/exec';
+    const STORAGE_KEY_GAS = 'guild_board_gas_url_v1';
+    const STORAGE_KEY_PRICING = 'guild_board_pricing_v1';
 
-    // 委託項目與參考價目表（若 Google 試算表建立「價目設定」分頁，也會自動從試算表讀取覆蓋）
     let COMMISSION_PRICING_LIST = [
-      { name: '半身立繪', price: '約 3,000 ~ 4,500 TWD' },
-      { name: '全身拆件立繪', price: '約 6,500 ~ 12,000 TWD' },
-      { name: '頭像繪製', price: '約 1,500 ~ 2,500 TWD' },
-      { name: 'Q版吉祥物／貼圖', price: '約 1,200 ~ 3,000 TWD' },
-      { name: '插畫封面與場景', price: '約 5,000 ~ 9,000 TWD' }
+      { name: '半身立繪', price: '約 3,000 ~ 4,500 TWD', icon: '' },
+      { name: '全身拆件立繪', price: '約 6,500 ~ 12,000 TWD', icon: '' },
+      { name: '頭像繪製', price: '約 1,500 ~ 2,500 TWD', icon: '' },
+      { name: 'Q版吉祥物／貼圖', price: '約 1,200 ~ 3,000 TWD', icon: '' },
+      { name: '插畫封面與場景', price: '約 5,000 ~ 9,000 TWD', icon: '' }
     ];
+
+    function getActiveGasUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = (params.get('gas') || '').trim();
+      if (urlParam && urlParam.startsWith('https://')) {
+        try { localStorage.setItem(STORAGE_KEY_GAS, urlParam); } catch (e) {}
+        return urlParam;
+      }
+      if (GOOGLE_SHEET_GAS_URL) return GOOGLE_SHEET_GAS_URL.trim();
+      try {
+        return (localStorage.getItem(STORAGE_KEY_GAS) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function isNativeAppsScriptEnv() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
 
     /* ============================================================================
        二、Web Audio API 音效引擎
@@ -797,7 +821,7 @@
     })();
 
     /* ============================================================================
-       三、萬事屋無厘頭趣味道具與委託分類狩獵圖騰
+       三、萬事屋無厘頭趣味道具與委託分類狩獵圖騰（支援 Google 試算表自訂圖示）
        ============================================================================ */
     const WHIMSICAL_REWARDS = [
       '五枚難吃的巧克力金幣',
@@ -816,7 +840,19 @@
       return WHIMSICAL_REWARDS[hash % WHIMSICAL_REWARDS.length];
     }
 
-    function getCategoryEmblemSVG(category = '', sizeClass = 'w-14 h-14') {
+    function getCategoryEmblemSVG(category = '', sizeClass = 'w-16 h-16') {
+      const matched = COMMISSION_PRICING_LIST.find((item) => category.includes(item.name));
+      if (matched && matched.icon) {
+        const ic = matched.icon.trim();
+        if (ic.startsWith('http://') || ic.startsWith('https://') || ic.startsWith('data:image')) {
+          return `<img src="${ic}" alt="${matched.name}" class="${sizeClass} object-contain pointer-events-none select-none" />`;
+        }
+        if (ic.startsWith('fa-')) {
+          return `<i class="${ic} text-4xl text-[#8a241b]"></i>`;
+        }
+        return `<span class="text-5xl leading-none select-none">${ic}</span>`;
+      }
+
       if (category.includes('全身') || category.includes('拆件')) {
         return `
           <svg viewBox="0 0 64 64" class="${sizeClass}">
@@ -881,7 +917,7 @@
     }
 
     /* ============================================================================
-       四、狀態管理與 Google 試算表同步
+       四、狀態管理與 Google 試算表雙向同步（含自訂價目＋圖示）
        ============================================================================ */
     const STORAGE_KEY_QUESTS = 'guild_board_quests_v3';
 
@@ -1031,8 +1067,16 @@
         quests = JSON.parse(JSON.stringify(DEFAULT_QUESTS));
       }
 
+      try {
+        const savedPricing = localStorage.getItem(STORAGE_KEY_PRICING);
+        if (savedPricing) {
+          const parsed = JSON.parse(savedPricing);
+          if (Array.isArray(parsed) && parsed.length > 0) COMMISSION_PRICING_LIST = parsed;
+        }
+      } catch (e) {}
+
       const badge = document.getElementById('gas-sync-badge');
-      if (badge && GOOGLE_SHEET_GAS_URL) {
+      if (badge && (getActiveGasUrl() || isNativeAppsScriptEnv())) {
         badge.classList.remove('hidden');
       }
     }
@@ -1041,31 +1085,59 @@
       try { localStorage.setItem(STORAGE_KEY_QUESTS, JSON.stringify(quests)); } catch (e) {}
     }
 
+    function applyCloudPayload(payload) {
+      if (!payload) return;
+      if (Array.isArray(payload.pricing) && payload.pricing.length > 0) {
+        COMMISSION_PRICING_LIST = payload.pricing;
+        try { localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(COMMISSION_PRICING_LIST)); } catch (e) {}
+        populateCategorySelects();
+      }
+      if (Array.isArray(payload.quests) && payload.quests.length > 0) {
+        const localMap = new Map(quests.map((q) => [q.id, q]));
+        quests = payload.quests.map((row) => {
+          const existing = localMap.get(row.id) || {};
+          return {
+            ...existing,
+            ...row,
+            rewardDisplay: existing.rewardDisplay || getRandomWhimsicalReward(row.id),
+            passcode: existing.passcode || ''
+          };
+        });
+        saveQuests();
+      }
+      renderPinnedBoard();
+    }
+
     async function syncFromGoogleSheet() {
-      if (!GOOGLE_SHEET_GAS_URL) return;
+      if (isNativeAppsScriptEnv()) {
+        google.script.run
+          .withSuccessHandler((res) => applyCloudPayload(res))
+          .getAllPublicData();
+        return;
+      }
+
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) return;
       try {
-        const res = await fetch(`${GOOGLE_SHEET_GAS_URL}?action=json&_t=${Date.now()}`);
+        const res = await fetch(`${gasUrl}?action=all&_t=${Date.now()}`);
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const localMap = new Map(quests.map((q) => [q.id, q]));
-          quests = data.map((row) => {
-            const existing = localMap.get(row.id) || {};
-            return {
-              ...existing,
-              ...row,
-              rewardDisplay: existing.rewardDisplay || getRandomWhimsicalReward(row.id),
-              passcode: existing.passcode || ''
-            };
-          });
-          saveQuests();
-          renderPinnedBoard();
-        }
+        applyCloudPayload(data);
       } catch (err) {}
     }
 
     function sendPayloadToGoogleSheet(action, payloadObj) {
-      if (!GOOGLE_SHEET_GAS_URL) return;
-      const targetUrl = `${GOOGLE_SHEET_GAS_URL}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
+      if (isNativeAppsScriptEnv()) {
+        if (action === 'add') {
+          google.script.run.addNewCommission(payloadObj);
+        } else if (action === 'edit') {
+          google.script.run.updateCommissionWithPin(payloadObj);
+        }
+        return;
+      }
+
+      const gasUrl = getActiveGasUrl();
+      if (!gasUrl) return;
+      const targetUrl = `${gasUrl}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
       fetch(targetUrl, { mode: 'no-cors' }).catch(() => {
         const img = new Image();
         img.src = targetUrl;
@@ -1189,9 +1261,9 @@
             <h3 class="font-serif font-black text-sm sm:text-[15px] text-[#2d1c10] leading-tight line-clamp-1">${q.title}</h3>
           </div>
 
-          <!-- 放大無底影狩獵圖騰 -->
+          <!-- 放大無底影狩獵圖騰（支援 Google 試算表自訂圖示） -->
           <div class="my-0.5 flex items-center justify-center">
-            ${getCategoryEmblemSVG(q.category, 'w-14 h-14 sm:w-16 sm:h-16')}
+            ${getCategoryEmblemSVG(q.category, 'w-16 h-16')}
           </div>
 
           <!-- 精準兩行摘要框 -->
@@ -1688,7 +1760,6 @@
                 p.squashY = 0.93;
               }
               p.y = floorY;
-              // 降低反彈彈性（0.18），更接近真實紙團落地微彈一下便滾停
               p.vy = -p.vy * 0.18;
               p.vx *= 0.78;
               p.vRot = p.vx * 2.2;
