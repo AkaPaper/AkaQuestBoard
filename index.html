@@ -238,7 +238,7 @@
       color: #634732;
     }
 
-    /* 揉皺紙團與掉落小物件物理層 */
+    /* 揉皺紙團物理層 */
     .physics-prop {
       position: fixed;
       z-index: 70;
@@ -246,6 +246,7 @@
       touch-action: none;
       user-select: none;
       will-change: transform;
+      filter: drop-shadow(0 6px 8px rgba(10, 4, 1, 0.58));
     }
     .physics-prop:active {
       cursor: grabbing;
@@ -272,11 +273,11 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans">
 
-  <!-- 頂部公會看板導覽列 -->
+  <!-- 頂部公會看板導覽列（純淨無後台分頁） -->
   <header class="sticky top-0 z-50 bg-[#1e0f06]/95 backdrop-blur-md border-b border-[#59331c]/70 shadow-xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- 品牌識別 -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('board')">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d89b28] to-[#8a5314] p-0.5 shadow-md flex-shrink-0">
           <div class="w-full h-full bg-[#261409] rounded-[10px] flex items-center justify-center text-[#f4c96b]">
             <i class="fa-solid fa-scroll text-lg"></i>
@@ -293,20 +294,15 @@
         </div>
       </div>
 
-      <!-- 主切換分頁（圖案支援自訂） -->
+      <!-- 主切換分頁（僅保留「公會佈告欄」與「委託序號查詢」） -->
       <nav class="flex items-center gap-1.5 sm:gap-2 bg-[#140a04] p-1 rounded-xl border border-[#4d2b16]">
-        <button id="tab-board" onclick="switchView('board')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow">
-          <span id="icon-slot-board"><i class="fa-solid fa-thumbtack"></i></span>
+        <button id="tab-board" onclick="switchView('board')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow">
+          <i class="fa-solid fa-thumbtack"></i>
           <span>公會佈告欄</span>
         </button>
-        <button id="tab-lookup" onclick="switchView('lookup')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]">
-          <span id="icon-slot-lookup"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <button id="tab-lookup" onclick="switchView('lookup')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]">
+          <i class="fa-solid fa-magnifying-glass"></i>
           <span>委託序號查詢</span>
-        </button>
-        <button id="tab-settings" onclick="switchView('settings')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]">
-          <span id="icon-slot-settings"><i class="fa-solid fa-sliders"></i></span>
-          <span class="hidden sm:inline">後台與價目設定</span>
-          <span class="sm:hidden">設定</span>
         </button>
       </nav>
     </div>
@@ -328,15 +324,18 @@
         <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1d0e06]/85 border border-[#5c351d] text-xs sm:text-sm text-[#e7cfa8] shadow">
           <i class="fa-solid fa-thumbtack text-[#e05a47]"></i>
           <span>公開懸賞任務牆（顯示 <strong id="board-visible-count" class="text-[#f7ca6e]">0</strong> / <span id="board-total-count">0</span> 張）</span>
+          <span id="gas-sync-badge" class="hidden sm:inline-flex items-center gap-1 ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#24583c]/80 text-[#a7f3d0] border border-[#34d399]/40">
+            <i class="fa-solid fa-cloud"></i> 雲端同步中
+          </span>
         </div>
 
         <div class="flex items-center gap-2">
           <button onclick="openQuestFormDrawer()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-b from-[#f0b43c] to-[#c98418] hover:from-[#f7c152] hover:to-[#d99121] text-[#231105] font-black text-sm sm:text-base shadow-lg border border-[#ffe094]/50 transition flex items-center gap-2 active:scale-95">
-            <span id="icon-slot-publish"><i class="fa-solid fa-feather-pointed"></i></span>
+            <i class="fa-solid fa-feather-pointed"></i>
             <span>發佈新委託</span>
           </button>
           <button onclick="refreshBoardAndCleanProps()" class="px-3.5 py-2.5 rounded-xl bg-[#261409]/90 hover:bg-[#3d2212] text-[#ead3ad] font-bold text-xs sm:text-sm border border-[#693d22] shadow-lg transition flex items-center gap-1.5 active:scale-95">
-            <span id="icon-slot-refresh"><i class="fa-solid fa-rotate"></i></span>
+            <i class="fa-solid fa-rotate"></i>
             <span>重新整理</span>
           </button>
         </div>
@@ -469,56 +468,6 @@
               </form>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 視圖三：委託價目與按鈕圖案自訂設定 -->
-    <section id="view-settings" class="hidden flex-1 wood-board-wall px-4 py-8">
-      <div class="max-w-3xl mx-auto space-y-6">
-        <!-- 自訂委託項目與價錢設定面板 -->
-        <div class="parchment-sheet rounded-2xl p-5 sm:p-7 shadow-2xl">
-          <div class="flex items-center justify-between border-b border-[#9e7b4f]/40 pb-4 mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#8a241b] text-[#f7e7c4] flex items-center justify-center shadow">
-                <i class="fa-solid fa-coins text-lg"></i>
-              </div>
-              <div>
-                <h2 class="font-serif font-black text-xl text-[#2d1c10]">自訂委託項目與價目表</h2>
-                <p class="text-xs text-[#634732]">修改項目名稱與參考價錢後，填單下拉選單與圖騰對應會即時更新</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="addCustomPriceItem()" class="px-3 py-1.5 rounded-lg bg-[#8a241b] hover:bg-[#a62c21] text-xs font-bold text-[#fff6e5] transition">
-                ＋ 新增項目
-              </button>
-              <button type="button" onclick="resetCustomPricing()" class="px-3 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#b89b6d] text-xs font-bold text-[#2d1c10] transition">
-                恢復預設價目
-              </button>
-            </div>
-          </div>
-
-          <div id="custom-pricing-list" class="space-y-3"></div>
-        </div>
-
-        <!-- 自訂按鈕圖案面板 -->
-        <div class="parchment-sheet rounded-2xl p-5 sm:p-7 shadow-2xl">
-          <div class="flex items-center justify-between border-b border-[#9e7b4f]/40 pb-4 mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#d89b28] text-[#261409] flex items-center justify-center shadow">
-                <i class="fa-solid fa-icons text-lg"></i>
-              </div>
-              <div>
-                <h2 class="font-serif font-black text-xl text-[#2d1c10]">自訂按鈕圖案設定</h2>
-                <p class="text-xs text-[#634732]">支援直接輸入任何 Emoji（如 🖌️、🪶）、FontAwesome 圖示碼，或貼上圖片網址</p>
-              </div>
-            </div>
-            <button type="button" onclick="resetCustomIcons()" class="px-3 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#b89b6d] text-xs font-bold text-[#2d1c10] transition">
-              恢復預設圖示
-            </button>
-          </div>
-
-          <div id="custom-icon-settings-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
       </div>
     </section>
@@ -700,7 +649,21 @@
 
   <script>
     /* ============================================================================
-       一、Web Audio API 音效引擎
+       一、Google 試算表直連設定（直接在此貼上你的 Apps Script .../exec 部署網址即可）
+       ============================================================================ */
+    const GOOGLE_SHEET_GAS_URL = 'https://script.google.com/macros/s/AKfycbws2t6tAYSRM0MHPakLG82lsZyh99dkcNGewfHWv5yKweXN2TY9PZ-32TYS4iY9XCk9Yg/exec';
+
+    // 委託項目與參考價目表（若 Google 試算表建立「價目設定」分頁，也會自動從試算表讀取覆蓋）
+    let COMMISSION_PRICING_LIST = [
+      { name: '半身立繪', price: '約 3,000 ~ 4,500 TWD' },
+      { name: '全身拆件立繪', price: '約 6,500 ~ 12,000 TWD' },
+      { name: '頭像繪製', price: '約 1,500 ~ 2,500 TWD' },
+      { name: 'Q版吉祥物／貼圖', price: '約 1,200 ~ 3,000 TWD' },
+      { name: '插畫封面與場景', price: '約 5,000 ~ 9,000 TWD' }
+    ];
+
+    /* ============================================================================
+       二、Web Audio API 音效引擎
        ============================================================================ */
     const SoundFX = (() => {
       let ctx = null;
@@ -722,7 +685,7 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(190, now);
         osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
-        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.setValueAtTime(0.3, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gain);
         gain.connect(c.destination);
@@ -739,7 +702,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(145 + pitchBoost * 12, now);
         osc.frequency.exponentialRampToValueAtTime(48, now + 0.11);
-        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
         gain.connect(c.destination);
@@ -766,7 +729,7 @@
         filter.Q.value = 1.4;
 
         const gain = c.createGain();
-        gain.gain.setValueAtTime(0.24, c.currentTime);
+        gain.gain.setValueAtTime(0.22, c.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.23);
 
         noise.connect(filter);
@@ -793,7 +756,7 @@
         filter.frequency.value = 1100;
 
         const gain = c.createGain();
-        gain.gain.setValueAtTime(0.22, c.currentTime);
+        gain.gain.setValueAtTime(0.2, c.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.31);
 
         noise.connect(filter);
@@ -821,7 +784,7 @@
         filter.Q.value = 1.1;
 
         const gain = c.createGain();
-        gain.gain.setValueAtTime(0.18, c.currentTime);
+        gain.gain.setValueAtTime(0.16, c.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.27);
 
         noise.connect(filter);
@@ -834,7 +797,7 @@
     })();
 
     /* ============================================================================
-       二、萬事屋無厘頭趣味道具與委託分類狩獵圖騰
+       三、萬事屋無厘頭趣味道具與委託分類狩獵圖騰
        ============================================================================ */
     const WHIMSICAL_REWARDS = [
       '五枚難吃的巧克力金幣',
@@ -918,19 +881,9 @@
     }
 
     /* ============================================================================
-       三、狀態管理、可自訂價目表與範例任務資料
+       四、狀態管理與 Google 試算表同步
        ============================================================================ */
     const STORAGE_KEY_QUESTS = 'guild_board_quests_v3';
-    const STORAGE_KEY_ICONS = 'guild_board_custom_icons_v1';
-    const STORAGE_KEY_PRICING = 'guild_board_custom_pricing_v1';
-
-    const DEFAULT_PRICING_ITEMS = [
-      { id: 'half', name: '半身立繪', price: '約 3,000 ~ 4,500 TWD' },
-      { id: 'full_l2d', name: '全身拆件立繪', price: '約 6,500 ~ 12,000 TWD' },
-      { id: 'avatar', name: '頭像繪製', price: '約 1,500 ~ 2,500 TWD' },
-      { id: 'chibi', name: 'Q版吉祥物／貼圖', price: '約 1,200 ~ 3,000 TWD' },
-      { id: 'illus', name: '插畫封面與場景', price: '約 5,000 ~ 9,000 TWD' }
-    ];
 
     const DEFAULT_QUESTS = [
       {
@@ -1063,19 +1016,9 @@
       }
     ];
 
-    const DEFAULT_ICON_CONFIG = {
-      board: { label: '公會佈告欄分頁', value: 'fa-solid fa-thumbtack', presets: ['fa-solid fa-thumbtack', '📌', '📜', '🪵', '⚔️'] },
-      lookup: { label: '委託序號查詢分頁', value: 'fa-solid fa-magnifying-glass', presets: ['fa-solid fa-magnifying-glass', '🔍', '🗝️', '📖', '🔮'] },
-      settings: { label: '設定按鈕圖案', value: 'fa-solid fa-sliders', presets: ['fa-solid fa-sliders', '⚙️', '🎨', '🛠️', '✨'] },
-      publish: { label: '發佈新委託按鈕', value: 'fa-solid fa-feather-pointed', presets: ['fa-solid fa-feather-pointed', '🪶', '✍️', '📮', '📜'] },
-      refresh: { label: '重新整理按鈕', value: 'fa-solid fa-rotate', presets: ['fa-solid fa-rotate', '🔄', '🧹', '✨', '🌿'] }
-    };
-
     let quests = [];
     let tornQuestIds = new Set();
     let droppedQuestIds = new Set();
-    let customIcons = {};
-    let customPricing = [];
     let currentEditingQuestId = null;
     let currentFormStars = 4;
     let boardKnockCount = 0;
@@ -1088,20 +1031,9 @@
         quests = JSON.parse(JSON.stringify(DEFAULT_QUESTS));
       }
 
-      try {
-        const savedIcons = localStorage.getItem(STORAGE_KEY_ICONS);
-        customIcons = savedIcons ? JSON.parse(savedIcons) : {};
-      } catch (e) {
-        customIcons = {};
-      }
-
-      try {
-        const savedPricing = localStorage.getItem(STORAGE_KEY_PRICING);
-        customPricing = (savedPricing && JSON.parse(savedPricing).length)
-          ? JSON.parse(savedPricing)
-          : JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
-      } catch (e) {
-        customPricing = JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
+      const badge = document.getElementById('gas-sync-badge');
+      if (badge && GOOGLE_SHEET_GAS_URL) {
+        badge.classList.remove('hidden');
       }
     }
 
@@ -1109,19 +1041,35 @@
       try { localStorage.setItem(STORAGE_KEY_QUESTS, JSON.stringify(quests)); } catch (e) {}
     }
 
-    function saveCustomIcons() {
-      try { localStorage.setItem(STORAGE_KEY_ICONS, JSON.stringify(customIcons)); } catch (e) {}
+    async function syncFromGoogleSheet() {
+      if (!GOOGLE_SHEET_GAS_URL) return;
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_GAS_URL}?action=json&_t=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const localMap = new Map(quests.map((q) => [q.id, q]));
+          quests = data.map((row) => {
+            const existing = localMap.get(row.id) || {};
+            return {
+              ...existing,
+              ...row,
+              rewardDisplay: existing.rewardDisplay || getRandomWhimsicalReward(row.id),
+              passcode: existing.passcode || ''
+            };
+          });
+          saveQuests();
+          renderPinnedBoard();
+        }
+      } catch (err) {}
     }
 
-    function saveCustomPricing() {
-      try { localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(customPricing)); } catch (e) {}
-    }
-
-    /* ============================================================================
-       四、自訂委託價目表與按鈕圖案渲染
-       ============================================================================ */
-    function formatCategoryLabel(item) {
-      return item.price ? `${item.name}（${item.price}）` : item.name;
+    function sendPayloadToGoogleSheet(action, payloadObj) {
+      if (!GOOGLE_SHEET_GAS_URL) return;
+      const targetUrl = `${GOOGLE_SHEET_GAS_URL}?action=${encodeURIComponent(action)}&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
+      fetch(targetUrl, { mode: 'no-cors' }).catch(() => {
+        const img = new Image();
+        img.src = targetUrl;
+      });
     }
 
     function populateCategorySelects() {
@@ -1130,9 +1078,9 @@
         if (!sel) return;
         const prev = sel.value;
         sel.innerHTML = '';
-        customPricing.forEach((item) => {
+        COMMISSION_PRICING_LIST.forEach((item) => {
           const opt = document.createElement('option');
-          const label = formatCategoryLabel(item);
+          const label = item.price ? `${item.name}（${item.price}）` : item.name;
           opt.value = label;
           opt.textContent = label;
           sel.appendChild(opt);
@@ -1141,126 +1089,6 @@
           sel.value = prev;
         }
       });
-    }
-
-    function renderCustomPricingSettings() {
-      const list = document.getElementById('custom-pricing-list');
-      if (!list) return;
-      list.innerHTML = '';
-
-      customPricing.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl bg-[#dcc59e]/65 border border-[#b08d5e]/55';
-        row.innerHTML = `
-          <div class="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-[#f3e7cf] rounded-lg border border-[#b08d5e]">
-            ${getCategoryEmblemSVG(item.name, 'w-8 h-8')}
-          </div>
-          <input type="text" value="${item.name.replace(/"/g, '&quot;')}" onchange="updatePriceItem(${idx}, 'name', this.value)" placeholder="項目名稱（如：半身立繪）" class="flex-1 px-3 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs sm:text-sm font-bold text-[#2d1c10]" />
-          <input type="text" value="${(item.price || '').replace(/"/g, '&quot;')}" onchange="updatePriceItem(${idx}, 'price', this.value)" placeholder="參考價錢（如：約 3,000 ~ 4,500 TWD）" class="flex-1 px-3 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs sm:text-sm text-[#8a241b] font-bold" />
-          ${customPricing.length > 1 ? `<button type="button" onclick="removePriceItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#cbb289] hover:bg-[#8a241b] hover:text-white text-xs font-bold text-[#2d1c10] transition"><i class="fa-solid fa-trash"></i></button>` : ''}
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    function updatePriceItem(idx, field, val) {
-      if (!customPricing[idx]) return;
-      customPricing[idx][field] = val.trim();
-      saveCustomPricing();
-      populateCategorySelects();
-      renderCustomPricingSettings();
-      showToast('委託項目與價目表已更新！');
-    }
-
-    function addCustomPriceItem() {
-      customPricing.push({ id: `custom_${Date.now()}`, name: '新委託項目', price: '約 2,000 ~ 4,000 TWD' });
-      saveCustomPricing();
-      populateCategorySelects();
-      renderCustomPricingSettings();
-      showToast('已新增一項委託價目');
-    }
-
-    function removePriceItem(idx) {
-      if (customPricing.length <= 1) return;
-      customPricing.splice(idx, 1);
-      saveCustomPricing();
-      populateCategorySelects();
-      renderCustomPricingSettings();
-      showToast('已刪除該委託項目');
-    }
-
-    function resetCustomPricing() {
-      customPricing = JSON.parse(JSON.stringify(DEFAULT_PRICING_ITEMS));
-      saveCustomPricing();
-      populateCategorySelects();
-      renderCustomPricingSettings();
-      showToast('已恢復預設委託項目與價目表');
-    }
-
-    function renderButtonIconHTML(val) {
-      const v = (val || '').trim();
-      if (!v) return '<i class="fa-solid fa-star"></i>';
-      if (v.startsWith('http://') || v.startsWith('https://') || v.startsWith('data:image')) {
-        return `<img src="${v}" alt="icon" class="w-4 h-4 object-contain inline-block rounded-sm" onerror="this.style.display='none'" />`;
-      }
-      if (v.startsWith('fa-')) {
-        return `<i class="${v}"></i>`;
-      }
-      return `<span class="text-sm leading-none">${v}</span>`;
-    }
-
-    function applyAllButtonIcons() {
-      Object.keys(DEFAULT_ICON_CONFIG).forEach((key) => {
-        const slot = document.getElementById(`icon-slot-${key}`);
-        if (!slot) return;
-        const val = customIcons[key] || DEFAULT_ICON_CONFIG[key].value;
-        slot.innerHTML = renderButtonIconHTML(val);
-      });
-    }
-
-    function renderCustomIconSettings() {
-      const container = document.getElementById('custom-icon-settings-list');
-      if (!container) return;
-      container.innerHTML = '';
-
-      Object.entries(DEFAULT_ICON_CONFIG).forEach(([key, cfg]) => {
-        const currentVal = customIcons[key] || cfg.value;
-        const card = document.createElement('div');
-        card.className = 'p-3.5 rounded-xl bg-[#dcc59e]/65 border border-[#b08d5e]/55 space-y-2.5';
-
-        const presetBtns = cfg.presets.map((p) => {
-          const preview = p.startsWith('fa-') ? `<i class="${p}"></i>` : p;
-          return `<button type="button" onclick="updateSingleButtonIcon('${key}', '${p.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-[#f5ebd6] hover:bg-[#d89b28] hover:text-[#231105] border border-[#a88456] flex items-center justify-center text-sm transition">${preview}</button>`;
-        }).join('');
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-[#2d1c10]">${cfg.label}</span>
-            <span class="px-2 py-0.5 rounded bg-[#261409] text-[#f5d08a] text-xs flex items-center gap-1.5">
-              預覽：${renderButtonIconHTML(currentVal)}
-            </span>
-          </div>
-          <div class="flex items-center gap-1.5">${presetBtns}</div>
-          <input type="text" value="${currentVal.replace(/"/g, '&quot;')}" onchange="updateSingleButtonIcon('${key}', this.value)" placeholder="輸入 Emoji、fa-solid fa-... 或圖片網址" class="w-full px-2.5 py-1.5 rounded-lg bg-[#f5ebd6] border border-[#a88456] text-xs text-[#2d1c10]" />
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function updateSingleButtonIcon(key, newVal) {
-      customIcons[key] = (newVal || '').trim() || DEFAULT_ICON_CONFIG[key].value;
-      saveCustomIcons();
-      applyAllButtonIcons();
-      renderCustomIconSettings();
-      showToast('按鈕圖案已更新！');
-    }
-
-    function resetCustomIcons() {
-      customIcons = {};
-      saveCustomIcons();
-      applyAllButtonIcons();
-      renderCustomIconSettings();
-      showToast('已恢復全部按鈕預設圖示');
     }
 
     /* ============================================================================
@@ -1626,32 +1454,76 @@
     }
 
     /* ============================================================================
-       七、物理掉落小物件系統（統一 60fps 連貫物理引擎：任務單滑落 + 紙團）
+       七、立體自然褶皺紙團（多面明暗摺痕 SVG + 低彈性紮實落地物理）
        ============================================================================ */
     const physicsProps = [];
     const fallingSheets = [];
     let physicsLoopRunning = false;
     let lastPhysicsTime = 0;
 
-    function createPhysicsProp({ type, x, y, vx = 0, vy = 0 }) {
-      if (physicsProps.length >= 24) {
-        const oldest = physicsProps.shift();
-        if (oldest && oldest.el) oldest.el.remove();
+    function buildNaturalCrumpledPaperSVG(variant = 0) {
+      const uid = `cp_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
+      if (variant === 1) {
+        return `
+          <svg viewBox="0 0 80 80" class="w-full h-full">
+            <defs>
+              <linearGradient id="${uid}_a" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7ebd2"/>
+                <stop offset="55%" stop-color="#e3cfa9"/>
+                <stop offset="100%" stop-color="#b6986a"/>
+              </linearGradient>
+              <linearGradient id="${uid}_b" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#efe0c2"/>
+                <stop offset="100%" stop-color="#9e7f52"/>
+              </linearGradient>
+            </defs>
+            <polygon points="24,9 46,7 63,16 71,34 65,55 48,68 25,66 11,51 9,29" fill="url(#${uid}_a)"/>
+            <polygon points="24,9 39,25 46,7" fill="#fbf3e1"/>
+            <polygon points="46,7 39,25 63,16" fill="#d5bc92"/>
+            <polygon points="9,29 24,9 31,34 15,38" fill="#f3e6cc"/>
+            <polygon points="31,34 39,25 53,39 36,48" fill="url(#${uid}_b)"/>
+            <polygon points="39,25 63,16 71,34 53,39" fill="#e8d6b5"/>
+            <polygon points="15,38 31,34 36,48 22,55 11,51" fill="#cbb084"/>
+            <polygon points="36,48 53,39 65,55 48,68 41,57" fill="#b49466"/>
+            <polyline points="24,9 31,34 22,55" fill="none" stroke="#85663c" stroke-width="1.3" opacity="0.65"/>
+            <polyline points="46,7 39,25 53,39" fill="none" stroke="#85663c" stroke-width="1.3" opacity="0.65"/>
+          </svg>`;
       }
+      return `
+        <svg viewBox="0 0 80 80" class="w-full h-full">
+          <defs>
+            <linearGradient id="${uid}_c" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f9eed7"/>
+              <stop offset="50%" stop-color="#e4cfa8"/>
+              <stop offset="100%" stop-color="#b29263"/>
+            </linearGradient>
+            <linearGradient id="${uid}_d" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9c7c4f"/>
+              <stop offset="100%" stop-color="#ecdcbe"/>
+            </linearGradient>
+          </defs>
+          <polygon points="20,12 42,8 61,15 70,33 64,53 47,67 27,69 12,54 10,31" fill="url(#${uid}_c)"/>
+          <polygon points="20,12 36,24 42,8" fill="#fcf5e6"/>
+          <polygon points="42,8 36,24 61,15" fill="#d4ba8f"/>
+          <polygon points="10,31 20,12 28,36 13,42" fill="#f1e3c7"/>
+          <polygon points="28,36 36,24 52,37 35,49" fill="url(#${uid}_d)"/>
+          <polygon points="36,24 61,15 70,33 52,37" fill="#e9d8b7"/>
+          <polygon points="13,42 28,36 35,49 24,58 12,54" fill="#c9ad80"/>
+          <polygon points="35,49 52,37 64,53 47,67 38,57" fill="#b19162"/>
+          <polyline points="20,12 28,36 24,58" fill="none" stroke="#85663c" stroke-width="1.3" opacity="0.65"/>
+          <polyline points="61,15 52,37 47,67" fill="none" stroke="#85663c" stroke-width="1.3" opacity="0.65"/>
+        </svg>`;
+    }
 
+    function createPhysicsProp({ type, x, y, vx = 0, vy = 0 }) {
       const el = document.createElement('div');
       el.className = 'physics-prop';
 
-      const radius = 22;
-      el.style.width = '44px';
-      el.style.height = '44px';
-      el.innerHTML = `
-        <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-lg">
-          <polygon points="18,10 38,8 52,18 56,36 46,52 26,56 12,44 10,24" fill="#e6d3b1" stroke="#7d5b34" stroke-width="2"/>
-          <polyline points="18,10 30,26 52,18" fill="none" stroke="#a68356" stroke-width="2"/>
-          <polyline points="12,44 30,26 46,52" fill="none" stroke="#967247" stroke-width="2"/>
-          <polygon points="30,26 44,32 34,44" fill="#cbb289"/>
-        </svg>`;
+      const radius = 23;
+      el.style.width = '46px';
+      el.style.height = '46px';
+      const variant = Math.random() > 0.5 ? 1 : 0;
+      el.innerHTML = buildNaturalCrumpledPaperSVG(variant);
 
       document.body.appendChild(el);
 
@@ -1663,8 +1535,8 @@
         y,
         vx,
         vy,
-        rot: (Math.random() - 0.5) * 20,
-        vRot: (Math.random() - 0.5) * 8,
+        rot: (Math.random() - 0.5) * 28,
+        vRot: (Math.random() - 0.5) * 9,
         radius,
         isGrabbed: false,
         squashX: 1,
@@ -1674,11 +1546,17 @@
 
       bindPropDrag(propObj);
       physicsProps.push(propObj);
+      if (physicsProps.length > 24) {
+        const oldest = physicsProps.shift();
+        if (oldest && oldest.el) oldest.el.remove();
+      }
       ensurePhysicsLoop();
       return propObj;
     }
 
     function bindPropDrag(prop) {
+      let startX = 0;
+      let startY = 0;
       let lastX = 0;
       let lastY = 0;
 
@@ -1687,6 +1565,8 @@
         e.stopPropagation();
         prop.isGrabbed = true;
         const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
         lastX = pt.clientX;
         lastY = pt.clientY;
         prop.vx = 0;
@@ -1701,9 +1581,11 @@
       function onMove(e) {
         if (!prop.isGrabbed) return;
         const pt = e.touches ? e.touches[0] : e;
-        if (e.cancelable) e.preventDefault();
-        prop.vx = (pt.clientX - lastX) * 0.75;
-        prop.vy = (pt.clientY - lastY) * 0.75;
+        if (Math.hypot(pt.clientX - startX, pt.clientY - startY) > 5 && e.cancelable) {
+          e.preventDefault();
+        }
+        prop.vx = (pt.clientX - lastX) * 0.65;
+        prop.vy = (pt.clientY - lastY) * 0.65;
         prop.x = pt.clientX;
         prop.y = pt.clientY;
         lastX = pt.clientX;
@@ -1733,10 +1615,11 @@
         lastPhysicsTime = now;
         const dt = Math.min(2.2, Math.max(0.5, rawDt || 1));
 
-        const floorY = window.innerHeight - 30;
+        const floorY = window.innerHeight - 28;
         const leftWall = 26;
         const rightWall = window.innerWidth - 26;
 
+        // 1. 滑落／飄落中的任務單
         for (let i = fallingSheets.length - 1; i >= 0; i--) {
           const s = fallingSheets[i];
           if (s.delayMs > 0) {
@@ -1780,6 +1663,7 @@
           }
         }
 
+        // 2. 更新地上紙團（降低彈性係數，落地紮實輕滾停穩）
         for (let i = physicsProps.length - 1; i >= 0; i--) {
           const p = physicsProps[i];
           if (p.removed) {
@@ -1787,34 +1671,40 @@
             continue;
           }
 
-          p.squashX += (1 - p.squashX) * Math.min(1, 0.16 * dt);
-          p.squashY += (1 - p.squashY) * Math.min(1, 0.16 * dt);
+          p.squashX += (1 - p.squashX) * Math.min(1, 0.24 * dt);
+          p.squashY += (1 - p.squashY) * Math.min(1, 0.24 * dt);
 
           if (!p.isGrabbed) {
-            p.vy += 0.52 * dt;
-            p.vx *= Math.pow(0.985, dt);
+            p.vy += 0.56 * dt;
+            p.vx *= Math.pow(0.982, dt);
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.rot += p.vRot * dt;
-            p.vRot *= Math.pow(0.94, dt);
+            p.vRot *= Math.pow(0.91, dt);
 
             if (p.y > floorY) {
-              if (p.vy > 3.2) {
-                p.squashX = 1.12;
-                p.squashY = 0.88;
+              if (p.vy > 3.6) {
+                p.squashX = 1.07;
+                p.squashY = 0.93;
               }
               p.y = floorY;
-              p.vy = -p.vy * 0.35;
-              p.vx *= 0.84;
-              if (Math.abs(p.vy) < 0.8) p.vy = 0;
+              // 降低反彈彈性（0.18），更接近真實紙團落地微彈一下便滾停
+              p.vy = -p.vy * 0.18;
+              p.vx *= 0.78;
+              p.vRot = p.vx * 2.2;
+              if (Math.abs(p.vy) < 1.1) p.vy = 0;
+              if (Math.abs(p.vx) < 0.15) {
+                p.vx = 0;
+                p.vRot = 0;
+              }
             }
 
             if (p.x < leftWall) {
               p.x = leftWall;
-              p.vx = -p.vx * 0.65;
+              p.vx = -p.vx * 0.45;
             } else if (p.x > rightWall) {
               p.x = rightWall;
-              p.vx = -p.vx * 0.65;
+              p.vx = -p.vx * 0.45;
             }
           }
 
@@ -1843,7 +1733,7 @@
     }
 
     /* ============================================================================
-       八、敲擊木板 10 下彩蛋（任務單連同圖釘從原位連貫滑落）
+       八、敲擊木板 10 下彩蛋（所有任務單連同圖釘從原位連貫滑落）
        ============================================================================ */
     function handleBoardWoodKnock(e) {
       if (e.target.closest('.pinned-quest-note') || e.target.closest('button')) return;
@@ -1922,7 +1812,7 @@
 
         if (snapshots.length > 0) {
           ensurePhysicsLoop();
-          showToast('咚咚！敲滿 10 下把任務單全都震落下來了！按「重新整理」可重新釘回');
+          showToast('咚咚！敲滿 10 下把牆上的任務單全部震落了！按「重新整理」可重新釘回');
         }
       }
     }
@@ -1933,32 +1823,29 @@
       clearAllPhysicsProps();
       boardKnockCount = 0;
       SoundFX.playPinHammer();
+      syncFromGoogleSheet();
       renderPinnedBoard();
       showToast('已重新整理佈告欄，所有任務單已重新釘好並收拾乾淨！');
     }
 
     /* ============================================================================
-       九、分頁切換、卷軸表單發佈（取消揉成紙團丟地上）、序號查詢與小密碼驗證修改
+       九、分頁切換、雙向卷軸展開、取消揉成紙團拋落、序號查詢與小密碼修改
        ============================================================================ */
     function switchView(viewName) {
-      ['board', 'lookup', 'settings'].forEach((v) => {
+      ['board', 'lookup'].forEach((v) => {
         const sec = document.getElementById(`view-${v}`);
         const tab = document.getElementById(`tab-${v}`);
         if (sec) sec.classList.toggle('hidden', v !== viewName);
         if (tab) {
           if (v === viewName) {
-            tab.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow';
+            tab.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#d89b28] text-[#241206] shadow';
           } else {
-            tab.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]';
+            tab.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-[#d7be9b] hover:bg-[#361d0f]';
           }
         }
       });
 
       if (viewName === 'board') renderPinnedBoard();
-      if (viewName === 'settings') {
-        renderCustomPricingSettings();
-        renderCustomIconSettings();
-      }
     }
 
     function setFormStars(n) {
@@ -1980,16 +1867,18 @@
       if (box) box.innerHTML = getCategoryEmblemSVG(cat, 'w-20 h-20');
     }
 
-    let isCrumplingDrawer = false;
+    let isClosingFormDrawer = false;
 
     function openQuestFormDrawer() {
-      isCrumplingDrawer = false;
+      isClosingFormDrawer = false;
       populateCategorySelects();
       setFormStars(4);
       updateFormEmblemPreview();
+
       const drawer = document.getElementById('quest-form-drawer');
       const sheet = document.getElementById('quest-form-scroll-sheet');
       drawer.classList.remove('hidden');
+
       if (sheet) {
         sheet.classList.remove('paper-crumple-toss', 'scroll-unroll-center');
         void sheet.offsetWidth;
@@ -1998,38 +1887,39 @@
       SoundFX.playScrollUnroll();
     }
 
-    function closeQuestFormDrawer(crumpleToBall = false) {
+    function closeQuestFormDrawer(crumpleToBoard = false) {
       const drawer = document.getElementById('quest-form-drawer');
       const sheet = document.getElementById('quest-form-scroll-sheet');
-      if (!drawer || drawer.classList.contains('hidden')) return;
+      if (drawer.classList.contains('hidden') || isClosingFormDrawer) return;
 
-      if (!crumpleToBall || !sheet) {
+      if (crumpleToBoard && sheet) {
+        isClosingFormDrawer = true;
+        SoundFX.playPaperCrumple();
+        const rect = sheet.getBoundingClientRect();
+        const spawnX = rect.left + rect.width * 0.5;
+        const spawnY = rect.top + rect.height * 0.45;
+
+        sheet.classList.remove('scroll-unroll-center');
+        void sheet.offsetWidth;
+        sheet.classList.add('paper-crumple-toss');
+
+        setTimeout(() => {
+          drawer.classList.add('hidden');
+          sheet.classList.remove('paper-crumple-toss');
+          isClosingFormDrawer = false;
+
+          createPhysicsProp({
+            type: 'crumpled-paper',
+            x: spawnX,
+            y: spawnY,
+            vx: (Math.random() - 0.5) * 7,
+            vy: -2.2
+          });
+          showToast('已把草稿揉成紙團丟在佈告欄地上！可抓起拋甩，按「重新整理」清掃');
+        }, 320);
+      } else {
         drawer.classList.add('hidden');
-        return;
       }
-
-      if (isCrumplingDrawer) return;
-      isCrumplingDrawer = true;
-
-      const rect = sheet.getBoundingClientRect();
-      SoundFX.playPaperCrumple();
-      sheet.classList.remove('scroll-unroll-center');
-      sheet.classList.add('paper-crumple-toss');
-
-      setTimeout(() => {
-        drawer.classList.add('hidden');
-        sheet.classList.remove('paper-crumple-toss');
-        isCrumplingDrawer = false;
-
-        createPhysicsProp({
-          type: 'crumpled-paper',
-          x: rect.left + rect.width * 0.5,
-          y: rect.top + rect.height * 0.55,
-          vx: (Math.random() - 0.5) * 7,
-          vy: -2.5
-        });
-        showToast('羊皮紙已揉成紙團丟在佈告欄地上！可隨時抓起拋甩喔～');
-      }, 330);
     }
 
     function handleNewQuestSubmit(e) {
@@ -2066,6 +1956,7 @@
 
       quests.unshift(newQuest);
       saveQuests();
+      sendPayloadToGoogleSheet('add', newQuest);
 
       document.getElementById('new-quest-form').reset();
       closeQuestFormDrawer(false);
@@ -2094,6 +1985,7 @@
       quickFillLookup(code);
     }
 
+    /* 點擊任務單公開詳情彈窗 */
     function openNoteDetailModal(quest) {
       document.getElementById('detail-code').textContent = quest.id;
       const stamp = getStatusStampInfo(quest.status);
@@ -2103,7 +1995,7 @@
 
       document.getElementById('detail-stars').textContent = renderStarsText(quest.stars);
       document.getElementById('detail-title').textContent = quest.title;
-      document.getElementById('detail-emblem').innerHTML = getCategoryEmblemSVG(quest.category);
+      document.getElementById('detail-emblem').innerHTML = getCategoryEmblemSVG(quest.category, 'w-14 h-14');
       document.getElementById('detail-category').textContent = quest.category;
       document.getElementById('detail-client').textContent = quest.client;
       document.getElementById('detail-reward').textContent = quest.rewardDisplay || getRandomWhimsicalReward(quest.id);
@@ -2138,11 +2030,12 @@
         x: window.innerWidth * (0.35 + Math.random() * 0.3),
         y: 180,
         vx: (Math.random() - 0.5) * 6,
-        vy: -3
+        vy: -2.5
       });
-      showToast(`已把「${quest.title}」揉成紙團丟在地上！`);
+      showToast(`已把「${quest.title}」揉成紙團丟在地上！按「重新整理」可恢復`);
     }
 
+    /* 序號查詢與小密碼修改邏輯 */
     function quickFillLookup(code) {
       document.getElementById('lookup-code-input').value = code;
       performLookup(code);
@@ -2175,7 +2068,7 @@
       document.getElementById('lookup-res-title').textContent = found.title;
       document.getElementById('lookup-res-category').textContent = found.category;
       document.getElementById('lookup-res-client').textContent = found.client;
-      document.getElementById('lookup-res-secret-budget').textContent = `${found.secretBudget || '未填寫'} ｜ ${found.deadline || '待決定'}`;
+      document.getElementById('lookup-res-secret-budget').textContent = `${found.secretBudget || '未填寫'} ｜ ${found.deadline || '待店主查閱後決定'}`;
       document.getElementById('lookup-res-desc').textContent = found.desc;
       document.getElementById('lookup-res-notes').textContent = found.notes || '無';
 
@@ -2230,6 +2123,16 @@
       }
 
       saveQuests();
+      sendPayloadToGoogleSheet('edit', {
+        id: quest.id,
+        passcode: quest.passcode,
+        title: quest.title,
+        category: quest.category,
+        notes: quest.notes,
+        desc: quest.desc,
+        secretAppend: appendSecret
+      });
+
       performLookup(quest.id);
       renderPinnedBoard();
       showToast('委託單修改已儲存並同步更新至公會佈告欄！');
@@ -2271,8 +2174,8 @@
     window.onload = function () {
       loadState();
       populateCategorySelects();
-      applyAllButtonIcons();
       renderPinnedBoard();
+      syncFromGoogleSheet();
     };
   </script>
 </body>
