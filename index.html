@@ -921,136 +921,7 @@
        ============================================================================ */
     const STORAGE_KEY_QUESTS = 'guild_board_quests_v3';
 
-    const DEFAULT_QUESTS = [
-      {
-        id: 'GUILD-2026-1024',
-        title: '白銀騎士的榮耀',
-        category: '半身立繪（約 3,000 ~ 4,500 TWD）',
-        stars: 4,
-        client: '白銀騎士・亞瑟',
-        rewardDisplay: '五枚難吃的巧克力金幣',
-        secretBudget: '3,800 TWD',
-        deadline: '2026-12-28',
-        notes: '禁止擅自二改商用',
-        desc: '希望能繪製身穿銀白色輕鎧甲、背景帶有星辰與古樹微光的半身立繪，神情溫柔而堅定。',
-        status: '進行中',
-        passcode: '1234',
-        contact: 'arthur_silver#0412',
-        secretRef: 'https://example.com/knight-ref'
-      },
-      {
-        id: 'GUILD-2026-2048',
-        title: '深海歌姬的星海之歌',
-        category: '全身拆件立繪（約 6,500 ~ 12,000 TWD）',
-        stars: 5,
-        client: '深海人魚・露娜',
-        rewardDisplay: '過期三天的勇者便當 ×1',
-        secretBudget: '9,500 TWD',
-        deadline: '2027-01-15',
-        notes: '需包含 Live2D 物理拆件圖層',
-        desc: '需要全身拆件立繪，包含水母透明頭紗與會發光的貝殼髮飾，方便後續製作 Live2D 動態模型。',
-        status: '已查閱',
-        passcode: '5678',
-        contact: 'luna_sing@example.com',
-        secretRef: 'https://example.com/mermaid-sheet'
-      },
-      {
-        id: 'GUILD-2026-3108',
-        title: '女王在荒地中燃燒',
-        category: '插畫封面與場景（約 5,000 ~ 9,000 TWD）',
-        stars: 4,
-        client: '溫和的植物學者',
-        rewardDisplay: '寫著「銘謝惠顧」的神秘寶箱 ×1',
-        secretBudget: '6,200 TWD',
-        deadline: '已完成交付',
-        notes: '需要橫式 16:9 封面比例',
-        desc: '為了研究古代樹，需要繪製一位手持星象儀與古代植物圖鑑的精靈族學者立於夕陽荒地之中。',
-        status: '已完成',
-        passcode: '1111',
-        contact: 'botanist_elf#9021',
-        secretRef: '已結案存檔'
-      },
-      {
-        id: 'GUILD-2026-4096',
-        title: '黑貓煉金術士的午後',
-        category: 'Q版吉祥物／貼圖（約 1,200 ~ 3,000 TWD）',
-        stars: 3,
-        client: '見習藥劑師・米洛',
-        rewardDisplay: '完全不會發光的發光蘑菇 ×3',
-        secretBudget: '2,400 TWD',
-        deadline: '待店主查閱後決定',
-        notes: '希望有大鍋爐冒泡泡的可愛表情',
-        desc: '想委託 6 張 Q 版直播互動表情貼圖，主角是戴著大巫師帽的黑貓小精靈。',
-        status: '未查閱',
-        passcode: '2222',
-        contact: 'milo_alchemy#3310',
-        secretRef: ''
-      },
-      {
-        id: 'GUILD-2026-5120',
-        title: '赤紅狐狸巫女肖像',
-        category: '頭像繪製（約 1,500 ~ 2,500 TWD）',
-        stars: 3,
-        client: '楓葉神社・鈴音',
-        rewardDisplay: '被史萊姆舔過的木湯匙 ×1',
-        secretBudget: '2,000 TWD',
-        deadline: '2026-12-22',
-        notes: '社群平台圓形頭像裁切友善',
-        desc: '繪製一幅帶有紅葉飄落與狐火微光的頭像，眼神帶點俏皮神祕感。',
-        status: '已查閱',
-        passcode: '3333',
-        contact: 'suzune_fox#7741',
-        secretRef: ''
-      },
-      {
-        id: 'GUILD-2026-6012',
-        title: '機械發條兔的茶會',
-        category: '半身立繪（約 3,000 ~ 4,500 TWD）',
-        stars: 4,
-        client: '鐘錶匠・赫爾曼',
-        rewardDisplay: '看板娘隨手折的紙飛機 ×2',
-        secretBudget: '4,200 TWD',
-        deadline: '2027-01-05',
-        notes: '齒輪金屬光澤需細緻刻畫',
-        desc: '蒸氣龐克風格的發條兔紳士，手持懷錶與紅茶杯的半身角色立繪。',
-        status: '未查閱',
-        passcode: '4444',
-        contact: 'hermann_clock#1099',
-        secretRef: ''
-      },
-      {
-        id: 'GUILD-2026-7088',
-        title: '星界圖書館守望者',
-        category: '全身拆件立繪（約 6,500 ~ 12,000 TWD）',
-        stars: 5,
-        client: '司書・艾莉絲',
-        rewardDisplay: '五枚難吃的巧克力金幣',
-        secretBudget: '8,800 TWD',
-        deadline: '2027-01-20',
-        notes: '披風內側要有星座星圖紋理',
-        desc: '身披深藍星圖斗篷的年輕魔導書管理員，身邊漂浮著兩本會自動翻頁的魔法書。',
-        status: '進行中',
-        passcode: '6666',
-        contact: 'alice_library#5520',
-        secretRef: ''
-      },
-      {
-        id: 'GUILD-2026-8192',
-        title: '勇者酒館的深夜看板',
-        category: '插畫封面與場景（約 5,000 ~ 9,000 TWD）',
-        stars: 4,
-        client: '酒館老闆・巴頓',
-        rewardDisplay: '過期三天的勇者便當 ×1',
-        secretBudget: '5,800 TWD',
-        deadline: '2027-01-12',
-        notes: '暖色壁爐光影氛圍',
-        desc: '描繪冒險者們結束討伐後齊聚木造酒館乾杯的溫暖插畫，作為頻道待機畫面。',
-        status: '已查閱',
-        passcode: '8888',
-        contact: 'barton_tavern#8192',
-        secretRef: ''
-      }
-    ];
+    const DEFAULT_QUESTS = [];
 
     let quests = [];
     let tornQuestIds = new Set();
@@ -1092,7 +963,19 @@
         try { localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(COMMISSION_PRICING_LIST)); } catch (e) {}
         populateCategorySelects();
       }
-      if (Array.isArray(payload.quests) && payload.quests.length > 0) {
+      if (Array.isArray(payload.quests)) {
+     const localMap = new Map(quests.map((q) => [q.id, q]));
+     quests = payload.quests.map((row) => {
+       const existing = localMap.get(row.id) || {};
+       return {
+         ...existing,
+         ...row,
+         rewardDisplay: existing.rewardDisplay || getRandomWhimsicalReward(row.id),
+         passcode: existing.passcode || ''
+       };
+     });
+     saveQuests();
+   } {
         const localMap = new Map(quests.map((q) => [q.id, q]));
         quests = payload.quests.map((row) => {
           const existing = localMap.get(row.id) || {};
